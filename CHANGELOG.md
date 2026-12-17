@@ -54,6 +54,7 @@
 - `.gitignore`：忽略 `.venv/`（Python 虛擬環境目錄）。
 
 ### [Fixed]
+- `curriculum/day01_select/lesson.md`：4.4 節補上 `BETWEEN` 漏掉 12/31 下午的原因——DATETIME 字面值會被解讀為當天 00:00:00，`<= '2014-12-31'` 只收得到午夜那一筆；改寫為半開區間並說明為何 `>= 起點 AND < 下一天` 對 DATE/DATETIME 都安全。4.6 節補上可執行的 `<>` vs `IS NULL` 對照範例，並修正原本「想找沒電話卻拿某號碼比」措辭繞口的註解，讓「NULL 列被默默丟掉」的陷阱可實際跑出來看。
 - `curriculum/day02_aggregate_join/answers.sql`：修正第 9、12 題的員工統計預期值——實際為陳大明 7 張／6245.00、林小芳 6 張／5144.00、李惠雯 5 張／3520.00。
 - `tools/sqlcheck`：含 `sp_executesql` 的批次不再被誤報「無法解析的參考」——DacFx 模型沒有系統預存程序，改為跳過該批次的參考檢查並顯示提醒（語法與 2014 黑名單檢查照常）。
 

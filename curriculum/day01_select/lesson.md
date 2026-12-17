@@ -291,12 +291,24 @@ SELECT *
 FROM dbo.Products
 WHERE UnitPrice BETWEEN 100 AND 300;
 
--- 日期範圍：2014 下半年。注意：用 >= / < 明確邊界比 BETWEEN 更安全（之後 DATE 型別沒差，
--- 但若欄位是 DATETIME 含時間，BETWEEN '2014-07-01' AND '2014-12-31' 會漏掉 12/31 當天下午）
+-- 日期範圍：2014 下半年。用 >= / < 的半開區間，比 BETWEEN 更安全
 SELECT *
 FROM dbo.Orders
 WHERE OrderDate >= '2014-07-01' AND OrderDate < '2015-01-01';
 ```
+
+為什麼不寫 `BETWEEN '2014-07-01' AND '2014-12-31'`？
+
+- `BETWEEN` 含兩端，等價於 `>= '2014-07-01' AND <= '2014-12-31'`
+- 當欄位是 `DATETIME` / `DATETIME2`（有時間成分）時，`'2014-12-31'` 會被當成
+  **`2014-12-31 00:00:00.000`**（當天午夜零點）
+- 所以 `<= '2014-12-31 00:00:00.000'` 只收得到剛好踩在午夜零點的那一筆；
+  `2014-12-31 13:45:00` 這類「當天下午／晚上」的資料都比它晚，會被濾掉
+- 改成 `< '2015-01-01'`（下一天的午夜之前）就能把 12/31 整天都包含進來，
+  也不會誤收 1/1；不管時間精度到毫秒或微秒都安全
+
+欄位若是純 `DATE`（沒有時間）其實不會漏，但實務上日期欄常是 `DATETIME`，
+而且型別未來也可能改，養成 `>= 起點 AND < 下一天` 的習慣最穩。
 
 ### 4.5 LIKE：字串模糊比對
 
@@ -336,12 +348,23 @@ SELECT * FROM dbo.Customers WHERE Phone IS NULL;		-- 沒電話的客戶
 SELECT * FROM dbo.Customers WHERE Phone IS NOT NULL;	-- 有電話的客戶
 ```
 
-另一個經典直覺陷阱（先埋個伏筆，Day 3 會看到它在子查詢裡爆發）：
+另一個經典直覺陷阱（先埋個伏筆，Day 3 會看到它在子查詢裡爆發）：**對可能為 NULL 的欄位做 `<>` 比較，NULL 列會默默消失**。
 
 ```sql
--- 想找「沒電話」的客戶，寫成 WHERE Phone <> '02-1234-5679' 是錯的：
--- 沒電話的客戶 Phone 是 NULL，NULL <> 任何東西 = UNKNOWN，會被 WHERE 濾掉
+-- 直覺上：找「電話不是 02-1234-5679」的客戶，會以為沒留電話的人也算進來
+SELECT CompanyName, Phone
+FROM dbo.Customers
+WHERE Phone <> '02-1234-5679';
+-- 實際：Phone 是 NULL 的那幾筆不會出現
+-- 原因：NULL <> '02-1234-5679' 的結果是 UNKNOWN，不是 TRUE；WHERE 只留 TRUE
+
+-- 如果需求真的是「電話不是這支，或根本沒留電話」，要把 NULL 明確撈回來
+SELECT CompanyName, Phone
+FROM dbo.Customers
+WHERE Phone <> '02-1234-5679' OR Phone IS NULL;
 ```
+
+（「找沒留電話」本身的正確寫法是前面的 `IS NULL`；這裡要記住的是：`<>` 不會把 NULL 當成「不相等」，而是直接丟掉。）
 
 還有一個小差異：T-SQL 的 `ISNULL(x, y)` 是替 NULL 填值的函數（SQLite 是 `IFNULL`或 `COALESCE`）。`COALESCE` 兩邊都有，可先用它：
 
