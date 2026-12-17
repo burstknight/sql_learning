@@ -7,10 +7,11 @@
 - 節奏：每課約 1.5～2.5 小時（可自行拉長），共 10 天 / 2 週
 - 路線：**A（基礎優先）** — 以查詢＋JOIN＋安全 DML＋交易觀念為主；視窗函數/效能/C# 串接做入門地圖
 
-## 每日路線圖（規劃）
+## 每日路線圖
 
-> 目前 repo 中的既有教材仍在 `day01_select/`～`day05_window_csharp/`（5 天版，已完成）。
-> 下表是已確認的 10 天改版規劃；目錄重編與內容改寫尚未開始，進度見 `../../TODO.md`。
+> Day 01-05 的零基礎版已建立（`day01/`～`day05/`）。6～10 天仍在規劃/撰寫中；
+> 既有 5 天版教材仍保留在 `day01_select/`～`day05_window_csharp/` 供對照。
+> 進度見根目錄 `../TODO.md`。
 
 | 天數 | 規劃資料夾 | 主題 | 重點 | 來源/備註 |
 |------|------------|------|------|-----------|
@@ -19,11 +20,11 @@
 | Day 03 | `day03/` | WHERE 條件篩選 | 比較運算子、`AND/OR/NOT` 與括號、`IN`、`BETWEEN`、日期範圍左閉右開 | 由 Day 1 §4.1-4.4 拆出 |
 | Day 04 | `day04/` | NULL 與文字比對 | `IS NULL` 三值邏輯、`COALESCE`、字串 `+` 與 NULL 陷阱、`LIKE`（`%`/`_`）、`N'...'`、`DISTINCT` | 由 Day 1 §3.2/4.5/4.6 補強 |
 | Day 05 | `day05/` | 查詢順序、分頁與 T-SQL 差異 | `SELECT` 邏輯順序、`OFFSET/FETCH` 逐段拆解與分頁、SQLite→T-SQL 對照、Week 1 複習 | 由 Day 1 §2/§3.3 補強（含 OFFSET/FETCH 詳解） |
-| Day 06 | `day06/` | 彙總資料 | `COUNT/SUM/AVG/MIN/MAX`、`GROUP BY`、`HAVING`、`WHERE` vs `HAVING` | 由 Day 2 前半拆出 |
-| Day 07 | `day07/` | JOIN 合併多張表 | PK/FK、`INNER JOIN`、`LEFT JOIN`、找沒有對應資料、其他 JOIN 簡介 | 由 Day 2 後半拆出 |
-| Day 08 | `day08/` | 子查詢與 CTE 入門 | 子查詢（`WHERE/SELECT/FROM`）、`IN/EXISTS`、CTE 入門、可讀性比較 | 由 Day 3 前半放慢節奏 |
-| Day 09 | `day09/` | 安全地修改資料與交易觀念 | `INSERT/UPDATE/DELETE`、先 `SELECT` 再改、`BEGIN TRAN`/`ROLLBACK`/`COMMIT`、交易基本觀念 | 由 Day 3 DML + Day 4 交易入門（A 路線） |
-| Day 10 | `day10/` | 進階入門地圖（選讀） | `ROW_NUMBER` 入門、索引/執行計畫直覺、T-SQL 變數/`TRY...CATCH` 概念、C# 安全查詢入門（參數化） | 由 Day 4/5 精簡為入門地圖 |
+| Day 06 | `day06/` | 彙總資料 | `COUNT/SUM/AVG/MIN/MAX`、`GROUP BY`、`HAVING`、`WHERE` vs `HAVING` | 待撰寫；由 Day 2 前半拆出 |
+| Day 07 | `day07/`（待撰寫） | JOIN 合併多張表 | PK/FK、`INNER JOIN`、`LEFT JOIN`、找沒有對應資料、其他 JOIN 簡介 | 由 Day 2 後半拆出 |
+| Day 08 | `day08/`（待撰寫） | 子查詢與 CTE 入門 | 子查詢（`WHERE/SELECT/FROM`）、`IN/EXISTS`、CTE 入門、可讀性比較 | 由 Day 3 前半放慢節奏 |
+| Day 09 | `day09/`（待撰寫） | 安全地修改資料與交易觀念 | `INSERT/UPDATE/DELETE`、先 `SELECT` 再改、`BEGIN TRAN`/`ROLLBACK`/`COMMIT`、交易基本觀念 | 由 Day 3 DML + Day 4 交易入門（A 路線） |
+| Day 10 | `day10/`（待撰寫） | 進階入門地圖（選讀） | `ROW_NUMBER` 入門、索引/執行計畫直覺、T-SQL 變數/`TRY...CATCH` 概念、C# 安全查詢入門（參數化） | 由 Day 4/5 精簡為入門地圖 |
 
 ## 資料夾結構
 

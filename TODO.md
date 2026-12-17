@@ -12,9 +12,9 @@
 
 ## 待辦
 
-- [ ] **10 天零基礎改版（規劃已確認，內容尚未開始）**：將現有 5 天版重編為 `curriculum/day01/`～`day10/`，對象為 SQL 零基礎、每課 1.5～2.5 小時、採 A 路線（查詢＋JOIN＋安全 DML＋交易觀念為主，進階為入門地圖）；完成定義＝目錄重編完成、10 天 lesson/exercises/answers 到位、索引/連結同步、`tools/check.sh` 通過（有 SQL 環境時再實跑驗證）
-- [ ] 承上：重編目錄與索引（`day01_select`…`day05_window_csharp` → `day01`…`day10`），同步更新 `curriculum/README.md`、根 `README.md`、`AGENTS.md` 內的路徑與狀態說明
-- [ ] 承上：改寫 Day 01-05（查詢基礎）為零基礎格式（每例含「這句在做什麼→SQL→逐段拆解→結果/為什麼→常見錯誤」），並補強 `OFFSET/FETCH` 分頁說明
+- [ ] **10 天零基礎改版（進行中）**：將現有 5 天版重編為 `curriculum/day01/`～`day10/`，對象為 SQL 零基礎、每課 1.5～2.5 小時、採 A 路線（查詢＋JOIN＋安全 DML＋交易觀念為主，進階為入門地圖）；完成定義＝目錄重編完成、10 天 lesson/exercises/answers 到位、索引/連結同步、`tools/check.sh` 通過（有 SQL 環境時再實跑驗證）
+- [ ] 承上：重編目錄與索引（`day01_select`…`day05_window_csharp` → `day01`…`day10`），同步更新 `curriculum/README.md`、根 `README.md`、`AGENTS.md` 內的路徑與狀態說明（Day 01-05 已建立並更新 curriculum 索引；Day 06-10 與舊目錄清理待後續）
+- [x] 承上：建立 Day 01-05（查詢基礎）零基礎版教材（`curriculum/day01/`～`day05/`，每課含 lesson/exercises/answers；範例採「這句在做什麼→SQL→逐段拆解→結果/為什麼→常見錯誤」格式），並補強 `OFFSET/FETCH` 分頁說明（Day 05）；`dotnet run --project tools/sqlcheck -- curriculum/day01 curriculum/day02 curriculum/day03 curriculum/day04 curriculum/day05` 通過（10 檔/85 批次/0 錯誤）
 - [ ] 承上：改寫 Day 06-10（彙總/JOIN/子查詢/安全 DML/進階地圖）為零基礎格式，保留 SQL Server 2014 相容與 DML 交易回滾安全寫法
 - [ ] 承上：內容改寫後用 `tools/check.sh` 檢查受影響 `.sql`；有本機 SQL Server 環境時實跑答案檔確認 `-- 預期：` 仍成立
 - [x] 離線 T-SQL 2014 檢查工具：`tools/sqlcheck/`＋`tools/check.sh`／`tools/test.sh`，

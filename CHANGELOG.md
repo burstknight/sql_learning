@@ -3,6 +3,7 @@
 
 ## [Unreleased]
 ### [Added]
+- `curriculum/day01/`～`curriculum/day05/`：新增 10 天零基礎版 Day 01-05 教材（各含 `lesson.md`、`exercises.sql`、`answers.sql`）——Day 01 資料庫/連線/sqlcmd/第一個 SELECT、Day 02 欄位別名運算式排序與 TOP、Day 03 WHERE 條件篩選與日期範圍、Day 04 NULL/COALESCE/LIKE/DISTINCT、Day 05 查詢邏輯順序與 OFFSET/FETCH 分頁（含逐段拆解與分頁公式）；範例採零基礎說明格式，SQL 維持 SQL Server 2014 相容。
 - `curriculum/README.md`：新增 10 天（2 週）零基礎改版規劃（Day 01-10 路線、A 路線終點、零基礎改版原則與規劃後目錄結構），目前既有 5 天版內容維持不變。
 - `tools/sqlcheck/`：離線 T-SQL 2014 檢查器——ScriptDom `TSql120Parser`（2014 文法）＋ DacFx `SqlServerVersion.Sql120` 模型（抓不存在的資料表／欄位）＋ `compat2014.txt` 黑名單（補 `STRING_AGG`、`TRIM` 等解析器放行的 2016+ 函式）。
 - `tools/check.sh`：一行檢查 `curriculum/` 下所有 `.sql` 是否符合 SQL Server 2014，不需要資料庫；有問題時離開碼為 1。
