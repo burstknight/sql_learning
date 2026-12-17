@@ -14,10 +14,10 @@ GO
 SELECT
 	OrderID,
 	OrderDate,
-	ROW_NUMBER() OVER (ORDER BY OrderDate, OrderID) AS 序號
+	ROW_NUMBER() OVER (ORDER BY OrderDate, OrderID) AS row_num
 FROM dbo.Orders
 WHERE OrderDate < CAST('2015-01-01' AS DATE)
-ORDER BY 序號;
+ORDER BY row_num;
 GO
 -- 預期：16 列，序號 1～16。
 --   第 1 列 OrderID 1（2014-01-15）、第 16 列 OrderID 16（2014-12-30）。
@@ -59,14 +59,14 @@ GO
 -- 3. 客戶 2014 訂單數與三種排名
 SELECT
 	CustomerID,
-	COUNT(*) AS 訂單數,
+	COUNT(*) AS order_count,
 	ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, CustomerID) AS rn,
 	RANK() OVER (ORDER BY COUNT(*) DESC) AS rnk,
 	DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS dense_rnk
 FROM dbo.Orders
 WHERE OrderDate < CAST('2015-01-01' AS DATE)
 GROUP BY CustomerID
-ORDER BY 訂單數 DESC, CustomerID;
+ORDER BY order_count DESC, CustomerID;
 GO
 -- 預期：
 --   客戶 1：3 筆，rn 1，rnk 1，dense 1
@@ -82,7 +82,7 @@ GO
 WITH OrderTotals AS (
 	SELECT
 		o.OrderID,
-		SUM(d.Quantity * d.UnitPrice) AS 訂單金額
+		SUM(d.Quantity * d.UnitPrice) AS order_amount
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	WHERE o.OrderDate < CAST('2015-01-01' AS DATE)
@@ -91,13 +91,13 @@ WITH OrderTotals AS (
 Buckets AS (
 	SELECT
 		OrderID,
-		訂單金額,
-		NTILE(3) OVER (ORDER BY 訂單金額 DESC, OrderID) AS 組別
+		order_amount,
+		NTILE(3) OVER (ORDER BY order_amount DESC, OrderID) AS group_no
 	FROM OrderTotals
 )
-SELECT OrderID, 訂單金額, 組別
+SELECT OrderID, order_amount, group_no
 FROM Buckets
-ORDER BY 組別, 訂單金額 DESC, OrderID;
+ORDER BY group_no, order_amount DESC, OrderID;
 GO
 -- 預期：16 筆，切成 6／5／5 三組
 --   第 1 組（6 筆）：1740、1580、1090、1040、960、940
@@ -109,8 +109,8 @@ GO
 -- 5. 每月營業額與月成長
 WITH MonthlyRevenue AS (
 	SELECT
-		DATEPART(MONTH, o.OrderDate) AS 月份,
-		SUM(d.Quantity * d.UnitPrice) AS 營業額
+		DATEPART(MONTH, o.OrderDate) AS month_no,
+		SUM(d.Quantity * d.UnitPrice) AS revenue
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	WHERE o.OrderDate >= CAST('2014-01-01' AS DATE)
@@ -118,17 +118,17 @@ WITH MonthlyRevenue AS (
 	GROUP BY DATEPART(MONTH, o.OrderDate)
 )
 SELECT
-	月份,
-	營業額,
-	LAG(營業額) OVER (ORDER BY 月份) AS 上月營業額,
-	營業額 - LAG(營業額) OVER (ORDER BY 月份) AS 月增減,
+	month_no,
+	revenue,
+	LAG(revenue) OVER (ORDER BY month_no) AS prev_month_revenue,
+	revenue - LAG(revenue) OVER (ORDER BY month_no) AS month_diff,
 	CAST(
-		100.0 * (營業額 - LAG(營業額) OVER (ORDER BY 月份))
-			/ NULLIF(LAG(營業額) OVER (ORDER BY 月份), 0)
+		100.0 * (revenue - LAG(revenue) OVER (ORDER BY month_no))
+			/ NULLIF(LAG(revenue) OVER (ORDER BY month_no), 0)
 		AS DECIMAL(10,2)
-	) AS 成長率百分比
+	) AS growth_pct
 FROM MonthlyRevenue
-ORDER BY 月份;
+ORDER BY month_no;
 GO
 -- 預期：12 列
 --   1 月 940.00，上月與成長率 NULL
@@ -151,7 +151,7 @@ WITH OrderTotals AS (
 	SELECT
 		o.OrderID,
 		o.OrderDate,
-		SUM(d.Quantity * d.UnitPrice) AS 訂單金額
+		SUM(d.Quantity * d.UnitPrice) AS order_amount
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	WHERE o.OrderDate < CAST('2015-01-01' AS DATE)
@@ -160,11 +160,11 @@ WITH OrderTotals AS (
 SELECT
 	OrderID,
 	OrderDate,
-	訂單金額,
-	SUM(訂單金額) OVER (
+	order_amount,
+	SUM(order_amount) OVER (
 		ORDER BY OrderDate, OrderID
 		ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-	) AS 累計營業額
+	) AS running_total
 FROM OrderTotals
 ORDER BY OrderDate, OrderID;
 GO
@@ -180,7 +180,7 @@ WITH OrderTotals AS (
 	SELECT
 		o.OrderID,
 		o.OrderDate,
-		SUM(d.Quantity * d.UnitPrice) AS 訂單金額
+		SUM(d.Quantity * d.UnitPrice) AS order_amount
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	WHERE o.OrderDate < CAST('2015-01-01' AS DATE)
@@ -189,13 +189,13 @@ WITH OrderTotals AS (
 SELECT
 	OrderID,
 	OrderDate,
-	訂單金額,
+	order_amount,
 	CAST(
-		AVG(訂單金額) OVER (
+		AVG(order_amount) OVER (
 			ORDER BY OrderDate, OrderID
 			ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
 		) AS DECIMAL(10,2)
-	) AS 三筆移動平均
+	) AS moving_avg_3
 FROM OrderTotals
 ORDER BY OrderDate, OrderID;
 GO
@@ -210,7 +210,7 @@ WITH OrderTotals AS (
 	SELECT
 		o.CustomerID,
 		o.OrderID,
-		SUM(d.Quantity * d.UnitPrice) AS 訂單金額
+		SUM(d.Quantity * d.UnitPrice) AS order_amount
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	WHERE o.OrderDate < CAST('2015-01-01' AS DATE)
@@ -219,12 +219,12 @@ WITH OrderTotals AS (
 SELECT
 	CustomerID,
 	OrderID,
-	訂單金額,
+	order_amount,
 	CAST(
-		100.0 * 訂單金額
-			/ SUM(訂單金額) OVER (PARTITION BY CustomerID)
+		100.0 * order_amount
+			/ SUM(order_amount) OVER (PARTITION BY CustomerID)
 		AS DECIMAL(10,2)
-	) AS 占客戶百分比
+	) AS customer_pct
 FROM OrderTotals
 ORDER BY CustomerID, OrderID;
 GO
@@ -269,7 +269,7 @@ WITH CityCustomer AS (
 		c.City,
 		c.CustomerID,
 		c.CompanyName,
-		SUM(d.Quantity * d.UnitPrice) AS 營業額
+		SUM(d.Quantity * d.UnitPrice) AS revenue
 	FROM dbo.Customers AS c
 	INNER JOIN dbo.Orders AS o ON o.CustomerID = c.CustomerID
 	INNER JOIN dbo.OrderDetails AS d ON d.OrderID = o.OrderID
@@ -280,14 +280,14 @@ Ranked AS (
 	SELECT
 		City,
 		CompanyName,
-		營業額,
+		revenue,
 		ROW_NUMBER() OVER (
 			PARTITION BY City
-			ORDER BY 營業額 DESC, CustomerID
+			ORDER BY revenue DESC, CustomerID
 		) AS rn
 	FROM CityCustomer
 )
-SELECT City, CompanyName, 營業額
+SELECT City, CompanyName, revenue
 FROM Ranked
 WHERE rn = 1
 ORDER BY City;
@@ -310,7 +310,7 @@ WITH Ordered AS (
 		LAG(o.OrderDate) OVER (
 			PARTITION BY o.CustomerID
 			ORDER BY o.OrderDate, o.OrderID
-		) AS 前一張日期
+		) AS prev_order_date
 	FROM dbo.Orders AS o
 	WHERE o.OrderDate < CAST('2015-01-01' AS DATE)
 )
@@ -318,7 +318,7 @@ SELECT
 	CustomerID,
 	OrderID,
 	OrderDate,
-	DATEDIFF(DAY, 前一張日期, OrderDate) AS 間隔天數
+	DATEDIFF(DAY, prev_order_date, OrderDate) AS gap_days
 FROM Ordered
 ORDER BY CustomerID, OrderDate, OrderID;
 GO
@@ -335,7 +335,7 @@ GO
 WITH CategoryRevenue AS (
 	SELECT
 		p.Category,
-		SUM(d.Quantity * d.UnitPrice) AS 營業額
+		SUM(d.Quantity * d.UnitPrice) AS revenue
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	INNER JOIN dbo.Products AS p ON p.ProductID = d.ProductID
@@ -344,13 +344,13 @@ WITH CategoryRevenue AS (
 )
 SELECT
 	Category,
-	營業額,
+	revenue,
 	CAST(
-		100.0 * 營業額 / SUM(營業額) OVER ()
+		100.0 * revenue / SUM(revenue) OVER ()
 		AS DECIMAL(10,2)
-	) AS 占全年百分比
+	) AS year_pct
 FROM CategoryRevenue
-ORDER BY 營業額 DESC;
+ORDER BY revenue DESC;
 GO
 -- 預期：
 --   飲料 4304.00，31.91%
@@ -365,15 +365,15 @@ GO
 WITH OrderTotals AS (
 	SELECT
 		o.OrderID,
-		SUM(d.Quantity * d.UnitPrice) AS 訂單金額
+		SUM(d.Quantity * d.UnitPrice) AS order_amount
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	WHERE o.OrderDate < CAST('2015-01-01' AS DATE)
 	GROUP BY o.OrderID
 )
-SELECT OrderID, 訂單金額
+SELECT OrderID, order_amount
 FROM OrderTotals
-ORDER BY 訂單金額 DESC, OrderID
+ORDER BY order_amount DESC, OrderID
 OFFSET 5 ROWS FETCH NEXT 5 ROWS ONLY;
 GO
 -- 預期：第 2 頁是 940.00、900.00、880.00、810.00、690.00

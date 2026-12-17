@@ -26,13 +26,13 @@
 ```sql
 -- 產品有幾項、最貴、最便宜
 SELECT
-	COUNT(*) AS 產品數,
-	MAX(UnitPrice) AS 最貴,
-	MIN(UnitPrice) AS 最便宜
+	COUNT(*) AS product_count,
+	MAX(UnitPrice) AS max_price,
+	MIN(UnitPrice) AS min_price
 FROM dbo.Products;
 
 -- 訂單明細總數量
-SELECT SUM(Quantity) AS 總數量
+SELECT SUM(Quantity) AS total_qty
 FROM dbo.OrderDetails;
 ```
 
@@ -40,9 +40,9 @@ FROM dbo.OrderDetails;
 
 ```sql
 SELECT
-	COUNT(*)           AS 全部客戶,	-- 12
-	COUNT(Phone)       AS 有電話的,	-- 只數非 NULL
-	COUNT(*) - COUNT(Phone) AS 沒電話的
+	COUNT(*)           AS total_customers,	-- 12
+	COUNT(Phone)       AS has_phone,	-- 只數非 NULL
+	COUNT(*) - COUNT(Phone) AS no_phone
 FROM dbo.Customers;
 ```
 
@@ -58,7 +58,7 @@ FROM dbo.Customers;
 
 ```sql
 -- 需要把 NULL 當 0 的話，要自己動手
-SELECT AVG(COALESCE(Quantity, 0)) AS 平均_補零
+SELECT AVG(COALESCE(Quantity, 0)) AS avg_fill_zero
 FROM dbo.OrderDetails;
 ```
 
@@ -74,11 +74,11 @@ T-SQL 的 `AVG(INT)` **回傳 INT**——小數直接被砍掉。`SUM` 不會，
 解法：先轉型再平均：
 
 ```sql
-SELECT AVG(CAST(Quantity AS DECIMAL(10,2))) AS 正確平均
+SELECT AVG(CAST(Quantity AS DECIMAL(10,2))) AS correct_avg
 FROM dbo.OrderDetails;
 ```
 
-（`CAST(x AS 型別)` 是標準寫法，Day 3 會更完整介紹型別轉換。）
+（`CAST(x AS data_type)` 是標準寫法，Day 3 會更完整介紹型別轉換。）
 
 ---
 
@@ -87,7 +87,7 @@ FROM dbo.OrderDetails;
 想問「每個類別有幾種產品」，一次聚合整張表做不到，要先按 `Category` 分組：
 
 ```sql
-SELECT Category, COUNT(*) AS 產品數
+SELECT Category, COUNT(*) AS product_count
 FROM dbo.Products
 GROUP BY Category;
 ```
@@ -110,7 +110,7 @@ GROUP BY Category;
 ### 2.1 NULL 也會被當成一組
 
 ```sql
-SELECT DepartmentID, COUNT(*) AS 人數
+SELECT DepartmentID, COUNT(*) AS headcount
 FROM dbo.Employees
 GROUP BY DepartmentID;
 -- DepartmentID 為 NULL 的借調人員會自成一組（一列）
@@ -122,7 +122,7 @@ GROUP BY DepartmentID;
 
 ```sql
 -- 有下過單的客戶中，訂單數 ≥ 2 的客戶
-SELECT CustomerID, COUNT(*) AS 訂單數
+SELECT CustomerID, COUNT(*) AS order_count
 FROM dbo.Orders
 GROUP BY CustomerID
 HAVING COUNT(*) >= 2;
@@ -137,7 +137,7 @@ FROM → WHERE → GROUP BY → HAVING → SELECT（欄位/別名）→ ORDER BY
 ```
 
 - WHERE 先砍列 → 剩下的列分組 → HAVING 再砍組 → 最後才做 SELECT 的欄位與別名
-- 所以 `SELECT ... AS 總額` 的別名**可以在 ORDER BY 用，但不能在 WHERE/HAVING 用**
+- 所以 `SELECT ... AS total_amount` 的別名**可以在 ORDER BY 用，但不能在 WHERE/HAVING 用**
   （HAVING 要重寫一次聚合式，如上例的 `HAVING COUNT(*) >= 2`）
 
 ---
@@ -205,7 +205,7 @@ GO
 SELECT
 	o.OrderID,
 	c.CompanyName,
-	e.LastName + e.FirstName AS 接單人,
+	e.LastName + e.FirstName AS sales_person,
 	o.OrderDate
 FROM dbo.Orders AS o
 INNER JOIN dbo.Customers AS c

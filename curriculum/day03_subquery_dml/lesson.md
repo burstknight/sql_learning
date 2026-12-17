@@ -45,8 +45,8 @@ ORDER BY UnitPrice DESC;
 SELECT
 	ProductName,
 	UnitPrice,
-	(SELECT AVG(UnitPrice) FROM dbo.Products) AS 全體平均,
-	UnitPrice - (SELECT AVG(UnitPrice) FROM dbo.Products) AS 價差
+	(SELECT AVG(UnitPrice) FROM dbo.Products) AS overall_avg,
+	UnitPrice - (SELECT AVG(UnitPrice) FROM dbo.Products) AS price_diff
 FROM dbo.Products;
 ```
 
@@ -125,7 +125,7 @@ WHERE NOT EXISTS (
 現在想找「沒有接過單的員工」，很容易寫成：
 
 ```sql
-SELECT EmployeeID, LastName + FirstName AS 姓名
+SELECT EmployeeID, LastName + FirstName AS employee_name
 FROM dbo.Employees
 WHERE EmployeeID NOT IN (
 	SELECT EmployeeID FROM dbo.Orders
@@ -146,7 +146,7 @@ EmployeeID <> 1 AND EmployeeID <> 2 AND ... AND EmployeeID <> NULL
 **正確寫法：**
 
 ```sql
-SELECT e.EmployeeID, e.LastName + e.FirstName AS 姓名
+SELECT e.EmployeeID, e.LastName + e.FirstName AS employee_name
 FROM dbo.Employees AS e
 WHERE NOT EXISTS (
 	SELECT 1
@@ -173,7 +173,7 @@ SELECT
 		SELECT CAST(AVG(p2.UnitPrice) AS DECIMAL(10,2))
 		FROM dbo.Products AS p2
 		WHERE p2.Category = p.Category
-	) AS 類別平均
+	) AS category_avg
 FROM dbo.Products AS p
 WHERE p.UnitPrice > (
 	SELECT AVG(p2.UnitPrice)
@@ -194,29 +194,29 @@ ORDER BY p.Category, p.UnitPrice DESC;
 
 ```sql
 -- 每位員工的接單總金額，再篩出高於全體平均的人
-SELECT x.姓名, x.接單總金額
+SELECT x.employee_name, x.total_sales_amount
 FROM (
 	SELECT
-		e.LastName + e.FirstName AS 姓名,
-		SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS 接單總金額
+		e.LastName + e.FirstName AS employee_name,
+		SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS total_sales_amount
 	FROM dbo.Employees AS e
 	LEFT JOIN dbo.Orders AS o ON e.EmployeeID = o.EmployeeID
 	LEFT JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	GROUP BY e.LastName, e.FirstName
 ) AS x
-WHERE x.接單總金額 > (
-	SELECT AVG(y.接單總金額)
+WHERE x.total_sales_amount > (
+	SELECT AVG(y.total_sales_amount)
 	FROM (
 		SELECT
 			e.EmployeeID,
-			SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS 接單總金額
+			SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS total_sales_amount
 		FROM dbo.Employees AS e
 		LEFT JOIN dbo.Orders AS o ON e.EmployeeID = o.EmployeeID
 		LEFT JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 		GROUP BY e.EmployeeID
 	) AS y
 )
-ORDER BY x.接單總金額 DESC;
+ORDER BY x.total_sales_amount DESC;
 ```
 
 規則：
@@ -250,16 +250,16 @@ WITH CustomerRevenue AS (
 	SELECT
 		c.CustomerID,
 		c.CompanyName,
-		SUM(d.Quantity * d.UnitPrice) AS 總金額
+		SUM(d.Quantity * d.UnitPrice) AS total_amount
 	FROM dbo.Customers AS c
 	INNER JOIN dbo.Orders AS o ON c.CustomerID = o.CustomerID
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	GROUP BY c.CustomerID, c.CompanyName
 )
-SELECT CompanyName, 總金額
+SELECT CompanyName, total_amount
 FROM CustomerRevenue
-WHERE 總金額 >= 2000
-ORDER BY 總金額 DESC;
+WHERE total_amount >= 2000
+ORDER BY total_amount DESC;
 ```
 
 **語法坑：** `WITH` 前面如果還有陳述式，前一句必須用分號結束，否則會出現
@@ -274,7 +274,7 @@ WITH OrderTotal AS (
 	SELECT
 		o.OrderID,
 		o.CustomerID,
-		SUM(d.Quantity * d.UnitPrice) AS 訂單金額
+		SUM(d.Quantity * d.UnitPrice) AS order_amount
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	GROUP BY o.OrderID, o.CustomerID
@@ -282,20 +282,20 @@ WITH OrderTotal AS (
 CustomerStats AS (
 	SELECT
 		CustomerID,
-		COUNT(*) AS 訂單數,
-		SUM(訂單金額) AS 總金額
+		COUNT(*) AS order_count,
+		SUM(order_amount) AS total_amount
 	FROM OrderTotal
 	GROUP BY CustomerID
 )
 SELECT
 	c.CompanyName,
-	s.訂單數,
-	s.總金額
+	s.order_count,
+	s.total_amount
 FROM CustomerStats AS s
 INNER JOIN dbo.Customers AS c ON s.CustomerID = c.CustomerID
-WHERE s.總金額 >= 1000
-	AND s.訂單數 <= 2
-ORDER BY s.總金額 DESC;
+WHERE s.total_amount >= 1000
+	AND s.order_count <= 2
+ORDER BY s.total_amount DESC;
 ```
 
 這種「一層一層往上疊」的寫法，比把三、四個子查詢塞在同一行好讀得多。
@@ -319,8 +319,8 @@ WITH Months AS (
 )
 SELECT
 	m.MonthStart,
-	DATEPART(MONTH, m.MonthStart) AS 月份,
-	COUNT(o.OrderID) AS 訂單數
+	DATEPART(MONTH, m.MonthStart) AS month_no,
+	COUNT(o.OrderID) AS order_count
 FROM Months AS m
 LEFT JOIN dbo.Orders AS o
 	ON o.OrderDate >= m.MonthStart
@@ -372,13 +372,13 @@ SET UnitPrice = UnitPrice * 1.05;
 
 ```sql
 SELECT
-	CAST(123.456 AS DECIMAL(10,2)) AS 用CAST,
-	CONVERT(DECIMAL(10,2), 123.456) AS 用CONVERT,
-	CONVERT(VARCHAR(10), CAST('2014-07-01' AS DATE), 112) AS 日期轉字串;
+	CAST(123.456 AS DECIMAL(10,2)) AS using_cast,
+	CONVERT(DECIMAL(10,2), 123.456) AS using_convert,
+	CONVERT(VARCHAR(10), CAST('2014-07-01' AS DATE), 112) AS date_to_text;
 ```
 
-- `CAST(值 AS 型別)` 是標準 SQL 寫法，優先使用
-- `CONVERT(型別, 值, style)` 是 T-SQL 擴充，日期格式靠第三個參數（`112` = `YYYYMMDD`）
+- `CAST(值 AS data_type)` 是標準 SQL 寫法，優先使用
+- `CONVERT(data_type, 值, style)` 是 T-SQL 擴充，日期格式靠第三個參數（`112` = `YYYYMMDD`）
 - 字串轉數字、數字轉字串都會發生；轉換失敗會讓整個查詢報錯
 
 ### 3.2 TRY_CAST／TRY_CONVERT：轉換失敗回 NULL
@@ -387,9 +387,9 @@ SQL Server 2012 起提供「安全版」轉換：
 
 ```sql
 SELECT
-	TRY_CAST('abc' AS INT) AS 轉不成是NULL,
-	TRY_CAST('123' AS INT) AS 轉得成,
-	TRY_CONVERT(DATE, '2014-13-40') AS 不合法的日期;
+	TRY_CAST('abc' AS INT) AS cast_fail_null,
+	TRY_CAST('123' AS INT) AS cast_ok,
+	TRY_CONVERT(DATE, '2014-13-40') AS invalid_date;
 ```
 
 - `CAST('abc' AS INT)` 會直接報錯；`TRY_CAST` 回傳 NULL
@@ -423,8 +423,8 @@ WHERE ProductName = N'鐵觀音茶葉'
 
 ```sql
 SELECT
-	ISNULL(Phone, N'未提供') AS 用ISNULL,
-	COALESCE(Phone, N'未提供') AS 用COALESCE
+	ISNULL(Phone, N'未提供') AS using_isnull,
+	COALESCE(Phone, N'未提供') AS using_coalesce
 FROM dbo.Customers;
 ```
 
@@ -440,8 +440,8 @@ FROM dbo.Customers;
 ```sql
 DECLARE @s VARCHAR(5) = NULL;
 SELECT
-	ISNULL(@s, N'這是一段很長的字串') AS 被截斷,	-- VARCHAR(5)，只剩前 5 個字
-	COALESCE(@s, N'這是一段很長的字串') AS 完整;	-- NVARCHAR，完整保留
+	ISNULL(@s, N'這是一段很長的字串') AS truncated_value,	-- VARCHAR(5)，只剩前 5 個字
+	COALESCE(@s, N'這是一段很長的字串') AS full_value;	-- NVARCHAR，完整保留
 ```
 
 新專案優先使用 `COALESCE`；效能上兩者幾乎相同，但 `COALESCE` 語意更清楚。
@@ -524,7 +524,7 @@ WHERE Category = N'文具';
 INSERT INTO dbo.Customers (CompanyName, City)
 VALUES (N'新客戶', N'台南');
 
-SELECT SCOPE_IDENTITY() AS 新客戶編號;
+SELECT SCOPE_IDENTITY() AS new_customer_id;
 ```
 
 | 函式 | 範圍 | 建議 |
@@ -556,7 +556,7 @@ UPDATE dbo.Products
 SET UnitPrice = UnitPrice * 1.1
 WHERE Category = N'零食';
 
-SELECT @@ROWCOUNT AS 受影響筆數;	-- 立刻檢查，別插入其他陳述式
+SELECT @@ROWCOUNT AS affected_rows;	-- 立刻檢查，別插入其他陳述式
 ```
 
 **UPDATE + JOIN：**
@@ -593,8 +593,8 @@ UPDATE dbo.Products
 SET UnitPrice = UnitPrice * 1.1
 OUTPUT
 	deleted.ProductID,
-	deleted.UnitPrice AS 舊價,
-	inserted.UnitPrice AS 新價
+	deleted.UnitPrice AS old_price,
+	inserted.UnitPrice AS new_price
 WHERE Category = N'零食';
 ```
 
@@ -643,7 +643,7 @@ WHEN MATCHED THEN
 WHEN NOT MATCHED THEN
 	INSERT (ProductName, Category, UnitPrice, Discontinued)
 	VALUES (s.ProductName, N'電子', s.UnitPrice, 0)
-OUTPUT $action AS 動作, inserted.ProductID, inserted.ProductName, inserted.UnitPrice;
+OUTPUT $action AS action, inserted.ProductID, inserted.ProductName, inserted.UnitPrice;
 ```
 
 - `MERGE` 在 SQL Server 2008 起就有，2014 可用

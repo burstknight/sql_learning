@@ -6,7 +6,7 @@
 |------|------|
 | 60 分 | 交易、例外處理與死結 |
 | 50 分 | 隔離級別與兩視窗 lab |
-| 80 分 | 索引、SARGable 與執行計畫 |
+| 80 分 | index_name、SARGable 與執行計畫 |
 | 70 分 | 變數、流程控制、預存程序、動態 SQL |
 | 其餘 | 做 `exercises.sql` |
 
@@ -109,17 +109,17 @@ BEGIN CATCH
 		ROLLBACK TRANSACTION;
 
 	SELECT
-		ERROR_NUMBER() AS 錯誤編號,
-		ERROR_MESSAGE() AS 錯誤訊息,
-		ERROR_SEVERITY() AS 嚴重性,
-		ERROR_STATE() AS 狀態,
-		ERROR_LINE() AS 發生行號;
+		ERROR_NUMBER() AS error_number,
+		ERROR_MESSAGE() AS error_message,
+		ERROR_SEVERITY() AS error_severity,
+		ERROR_STATE() AS error_state,
+		ERROR_LINE() AS error_line;
 END CATCH;
 ```
 
 **`XACT_STATE()`：交易目前能不能提交**
 
-| 回傳值 | 意思 | 動作 |
+| 回傳值 | 意思 | action |
 |--------|------|------|
 | `1` | 交易仍可提交 | 可 `COMMIT` 或 `ROLLBACK` |
 | `0` | 目前沒有交易 | 不用回滾 |
@@ -135,14 +135,14 @@ BEGIN TRY
 	IF NOT EXISTS (SELECT 1 FROM dbo.Customers WHERE CustomerID = 1)
 		THROW 50001, N'找不到客戶', 1;
 
-	SELECT N'客戶存在' AS 結果;
+	SELECT N'客戶存在' AS result;
 END TRY
 BEGIN CATCH
-	SELECT ERROR_NUMBER() AS 錯誤編號, ERROR_MESSAGE() AS 錯誤訊息;
+	SELECT ERROR_NUMBER() AS error_number, ERROR_MESSAGE() AS error_message;
 END CATCH;
 ```
 
-- `THROW 錯誤編號, N'訊息', 狀態;`：錯誤編號必須 ≥ 50000
+- `THROW error_number, N'訊息', error_state;`：錯誤編號必須 ≥ 50000
 - `THROW;`（只有分號）：在 `CATCH` 裡重新拋出目前的錯誤，保留原始編號與訊息
 - `RAISERROR` 是舊語法，仍然可用；新專案優先 `THROW`
 - `THROW` 會把嚴重性設為 16（可用 `CATCH` 捕捉），且一定終止批次
@@ -369,7 +369,7 @@ SELECT
 	r.wait_type,
 	r.wait_time,
 	r.wait_resource,
-	t.text AS 目前語句
+	t.text AS current_sql
 FROM sys.dm_exec_requests AS r
 CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) AS t
 WHERE r.blocking_session_id <> 0;
@@ -380,7 +380,7 @@ WHERE r.blocking_session_id <> 0;
 
 ---
 
-## 3. 索引：讓引擎少讀一些資料
+## 3. index_name：讓引擎少讀一些資料
 
 ### 3.1 兩種常見索引
 
@@ -535,8 +535,8 @@ GO
 ```sql
 -- 看索引使用狀況（重新啟動 SQL Server 後會歸零）
 SELECT
-	OBJECT_NAME(i.object_id) AS 資料表,
-	i.name AS 索引,
+	OBJECT_NAME(i.object_id) AS table_name,
+	i.name AS index_name,
 	s.user_seeks,
 	s.user_scans,
 	s.user_lookups,
@@ -578,11 +578,11 @@ ORDER BY UnitPrice DESC;
 DECLARE @x INT;
 
 SET @x = (SELECT UnitPrice FROM dbo.Products WHERE ProductID = 999);
-SELECT @x AS 用SET;		-- NULL（子查詢沒資料）
+SELECT @x AS using_set;		-- NULL（子查詢沒資料）
 
 SET @x = 0;
 SELECT @x = UnitPrice FROM dbo.Products WHERE ProductID = 999;
-SELECT @x AS 用SELECT;		-- 0（沒資料時保持原值）
+SELECT @x AS using_select;		-- 0（沒資料時保持原值）
 ```
 
 - `SET` 是標準寫法，意圖清楚；一次只設一個變數
@@ -591,7 +591,7 @@ SELECT @x AS 用SELECT;		-- 0（沒資料時保持原值）
 
 ### 4.2 IF／ELSE 與 BEGIN／END
 
-T-SQL 沒有 boolean 型別，條件要寫成比較或 `EXISTS`：
+T-SQL 沒有 boolean data_type，條件要寫成比較或 `EXISTS`：
 
 ```sql
 DECLARE @Total DECIMAL(12,2);
@@ -602,11 +602,11 @@ INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 WHERE o.CustomerID = 1;
 
 IF @Total >= 4000
-	SELECT N'VIP' AS 等級, @Total AS 總金額;
+	SELECT N'VIP' AS level, @Total AS total_amount;
 ELSE IF @Total >= 2000
-	SELECT N'重要客戶' AS 等級, @Total AS 總金額;
+	SELECT N'重要客戶' AS level, @Total AS total_amount;
 ELSE
-	SELECT N'一般客戶' AS 等級, @Total AS 總金額;
+	SELECT N'一般客戶' AS level, @Total AS total_amount;
 ```
 
 - 多個陳述式要用 `BEGIN ... END` 包起來
@@ -625,7 +625,7 @@ BEGIN
 	SET @i = @i + 1;
 END;
 
-SELECT @sum AS 總和;	-- 5050
+SELECT @sum AS total_sum;	-- 5050
 ```
 
 - 一定要有遞增／遞減條件，否則會無限迴圈
@@ -660,7 +660,7 @@ EXEC dbo.usp_GetCustomerStats
 	@OrderCount = @count OUTPUT,
 	@Total = @total OUTPUT;
 
-SELECT @count AS 訂單數, @total AS 總金額;
+SELECT @count AS order_count, @total AS total_amount;
 ```
 
 重點：
@@ -732,15 +732,15 @@ EXEC sys.sp_executesql @sql;
 ```sql
 SELECT
 	o.OrderID,
-	SUM(d.Quantity * d.UnitPrice) AS 訂單金額
+	SUM(d.Quantity * d.UnitPrice) AS order_amount
 INTO #OrderTotals
 FROM dbo.Orders AS o
 INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 GROUP BY o.OrderID;
 
-CREATE INDEX IX_OrderTotals_Amount ON #OrderTotals (訂單金額);
+CREATE INDEX IX_OrderTotals_Amount ON #OrderTotals (order_amount);
 
-SELECT TOP (3) * FROM #OrderTotals ORDER BY 訂單金額 DESC;
+SELECT TOP (3) * FROM #OrderTotals ORDER BY order_amount DESC;
 
 DROP TABLE #OrderTotals;
 ```

@@ -2,30 +2,30 @@
 USE learning_db;
 GO
 
-SELECT ProductName, LTRIM(RTRIM(ProductName)) AS 去空白,
-	   IIF(UnitPrice > 300, N'高價', N'一般') AS 等級,
-	   CONVERT(NVARCHAR(10), GETDATE(), 120) AS 日期,
-	   FORMAT(UnitPrice, 'N2') AS 格式化
+SELECT ProductName, LTRIM(RTRIM(ProductName)) AS trimmed_name,
+	   IIF(UnitPrice > 300, N'高價', N'一般') AS level,
+	   CONVERT(NVARCHAR(10), GETDATE(), 120) AS date_text,
+	   FORMAT(UnitPrice, 'N2') AS formatted_price
 FROM dbo.Products;
 GO
 
 SELECT * FROM dbo.Products WHERE ProductName LIKE N'%茶%' ESCAPE '\';
 GO
 
-WITH 客戶訂單 AS (
-	SELECT c.CustomerID, c.CompanyName, COUNT(o.OrderID) AS 訂單數
+WITH customer_orders AS (
+	SELECT c.CustomerID, c.CompanyName, COUNT(o.OrderID) AS order_count
 	FROM dbo.Customers AS c
 	LEFT JOIN dbo.Orders AS o ON o.CustomerID = c.CustomerID
 	GROUP BY c.CustomerID, c.CompanyName
 )
-SELECT CompanyName, 訂單數
-FROM 客戶訂單
-ORDER BY 訂單數 DESC
+SELECT CompanyName, order_count
+FROM customer_orders
+ORDER BY order_count DESC
 OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY;
 GO
 
-SELECT EmployeeID, MONTH(OrderDate) AS 月份, SUM(ShipFee) AS 金額,
-	   LAG(SUM(ShipFee)) OVER (PARTITION BY EmployeeID ORDER BY MONTH(OrderDate)) AS 上月
+SELECT EmployeeID, MONTH(OrderDate) AS month_no, SUM(ShipFee) AS amount,
+	   LAG(SUM(ShipFee)) OVER (PARTITION BY EmployeeID ORDER BY MONTH(OrderDate)) AS prev_month
 FROM dbo.Orders
 GROUP BY EmployeeID, MONTH(OrderDate);
 GO

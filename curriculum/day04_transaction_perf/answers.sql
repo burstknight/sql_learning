@@ -52,13 +52,13 @@ BEGIN CATCH
 		ROLLBACK TRANSACTION;
 
 	SELECT
-		ERROR_NUMBER() AS 錯誤編號,
-		ERROR_MESSAGE() AS 錯誤訊息;
+		ERROR_NUMBER() AS error_number,
+		ERROR_MESSAGE() AS error_message;
 END CATCH;
 
 SET XACT_ABORT OFF;
 
-SELECT COUNT(*) AS 測試訂單數
+SELECT COUNT(*) AS test_order_count
 FROM dbo.Orders
 WHERE CustomerID = 999;
 GO
@@ -140,13 +140,13 @@ SET STATISTICS IO ON;
 GO
 
 -- 查詢 A：欄位被 YEAR() 包住，通常無法用索引 seek
-SELECT COUNT(*) AS 訂單數
+SELECT COUNT(*) AS order_count
 FROM dbo.Orders
 WHERE YEAR(OrderDate) = 2014;
 GO
 
 -- 查詢 B：範圍條件，較有機會用 Index Seek
-SELECT COUNT(*) AS 訂單數
+SELECT COUNT(*) AS order_count
 FROM dbo.Orders
 WHERE OrderDate >= CAST('2014-01-01' AS DATE)
 	AND OrderDate < CAST('2015-01-01' AS DATE);
@@ -185,11 +185,11 @@ INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 WHERE o.CustomerID = 1;
 
 IF @Total >= 4000
-	SELECT N'VIP' AS 等級, @Total AS 總金額;
+	SELECT N'VIP' AS level, @Total AS total_amount;
 ELSE IF @Total >= 2000
-	SELECT N'重要客戶' AS 等級, @Total AS 總金額;
+	SELECT N'重要客戶' AS level, @Total AS total_amount;
 ELSE
-	SELECT N'一般客戶' AS 等級, @Total AS 總金額;
+	SELECT N'一般客戶' AS level, @Total AS total_amount;
 GO
 -- 預期：VIP，4380.00
 -- 客戶 1 的四張訂單金額：940 + 1090 + 580 + 1770 = 4380。
@@ -204,7 +204,7 @@ BEGIN
 	SET @i = @i + 1;
 END;
 
-SELECT @sum AS 總和;
+SELECT @sum AS total_sum;
 GO
 -- 預期：5050
 -- 實務上能用集合式寫法就不要用迴圈；這題只是練語法。
@@ -238,7 +238,7 @@ EXEC dbo.usp_GetCustomerStats
 	@OrderCount = @count OUTPUT,
 	@Total = @total OUTPUT;
 
-SELECT @count AS 訂單數, @total AS 總金額;
+SELECT @count AS order_count, @total AS total_amount;
 GO
 
 IF @@TRANCOUNT > 0
@@ -285,7 +285,7 @@ WITH CustomerTotals AS (
 	SELECT
 		c.CustomerID,
 		c.CompanyName,
-		COALESCE(SUM(d.Quantity * d.UnitPrice), 0) AS 總金額
+		COALESCE(SUM(d.Quantity * d.UnitPrice), 0) AS total_amount
 	FROM dbo.Customers AS c
 	LEFT JOIN dbo.Orders AS o ON c.CustomerID = o.CustomerID
 	LEFT JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
@@ -293,15 +293,15 @@ WITH CustomerTotals AS (
 )
 SELECT
 	CompanyName,
-	總金額,
+	total_amount,
 	CASE
-		WHEN 總金額 >= 4000 THEN N'VIP'
-		WHEN 總金額 >= 2000 THEN N'重要'
-		WHEN 總金額 > 0 THEN N'一般'
+		WHEN total_amount >= 4000 THEN N'VIP'
+		WHEN total_amount >= 2000 THEN N'重要'
+		WHEN total_amount > 0 THEN N'一般'
 		ELSE N'新客'
-	END AS 等級
+	END AS level
 FROM CustomerTotals
-ORDER BY 總金額 DESC;
+ORDER BY total_amount DESC;
 GO
 -- 預期：
 --   VIP：阿里巴巴貿易 4380.00
@@ -333,11 +333,11 @@ BEGIN CATCH
 		ROLLBACK TRANSACTION;
 
 	SELECT
-		ERROR_NUMBER() AS 錯誤編號,
-		ERROR_MESSAGE() AS 錯誤訊息;
+		ERROR_NUMBER() AS error_number,
+		ERROR_MESSAGE() AS error_message;
 END CATCH;
 
-SELECT COUNT(*) AS 失敗交易留下的訂單
+SELECT COUNT(*) AS leftover_test_orders
 FROM dbo.Orders
 WHERE OrderDate = CAST('2014-06-15' AS DATE);
 GO
@@ -371,8 +371,8 @@ BEGIN CATCH
 		ROLLBACK TRANSACTION;
 
 	SELECT
-		ERROR_NUMBER() AS 錯誤編號,
-		ERROR_MESSAGE() AS 錯誤訊息;
+		ERROR_NUMBER() AS error_number,
+		ERROR_MESSAGE() AS error_message;
 END CATCH;
 
 SET XACT_ABORT OFF;

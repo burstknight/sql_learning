@@ -52,7 +52,7 @@ GO
 
 -- 4. 沒有接過訂單的員工：NOT IN 的 NULL 地雷
 -- 4-1 錯誤示範：NOT IN 會因為 Orders.EmployeeID 有 NULL 而回傳 0 筆
-SELECT e.EmployeeID, e.LastName + e.FirstName AS 姓名
+SELECT e.EmployeeID, e.LastName + e.FirstName AS employee_name
 FROM dbo.Employees AS e
 WHERE e.EmployeeID NOT IN (
 	SELECT o.EmployeeID
@@ -62,7 +62,7 @@ GO
 -- 預期：0 筆。EmployeeID <> NULL 的結果是 UNKNOWN，WHERE 不會保留。
 
 -- 4-2 正確寫法：NOT EXISTS
-SELECT e.EmployeeID, e.LastName + e.FirstName AS 姓名
+SELECT e.EmployeeID, e.LastName + e.FirstName AS employee_name
 FROM dbo.Employees AS e
 WHERE NOT EXISTS (
 	SELECT 1
@@ -83,7 +83,7 @@ SELECT
 		SELECT CAST(AVG(p2.UnitPrice) AS DECIMAL(10,2))
 		FROM dbo.Products AS p2
 		WHERE p2.Category = p.Category
-	) AS 類別平均
+	) AS category_avg
 FROM dbo.Products AS p
 WHERE p.UnitPrice > (
 	SELECT AVG(p2.UnitPrice)
@@ -100,30 +100,30 @@ GO
 -- 相關子查詢的 p2.Category = p.Category 是關鍵；少了它就會變成全體平均。
 
 -- 6. 高於全體員工平均接單金額的員工
-SELECT x.姓名, x.接單總金額
+SELECT x.employee_name, x.total_sales_amount
 FROM (
 	SELECT
 		e.EmployeeID,
-		e.LastName + e.FirstName AS 姓名,
-		SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS 接單總金額
+		e.LastName + e.FirstName AS employee_name,
+		SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS total_sales_amount
 	FROM dbo.Employees AS e
 	LEFT JOIN dbo.Orders AS o ON e.EmployeeID = o.EmployeeID
 	LEFT JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	GROUP BY e.EmployeeID, e.LastName, e.FirstName
 ) AS x
-WHERE x.接單總金額 > (
-	SELECT AVG(y.接單總金額)
+WHERE x.total_sales_amount > (
+	SELECT AVG(y.total_sales_amount)
 	FROM (
 		SELECT
 			e.EmployeeID,
-			SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS 接單總金額
+			SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS total_sales_amount
 		FROM dbo.Employees AS e
 		LEFT JOIN dbo.Orders AS o ON e.EmployeeID = o.EmployeeID
 		LEFT JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 		GROUP BY e.EmployeeID
 	) AS y
 )
-ORDER BY x.接單總金額 DESC;
+ORDER BY x.total_sales_amount DESC;
 GO
 -- 預期：陳大明 6245.00、林小芳 5144.00、李惠雯 3520.00
 -- 全體 8 位員工平均 = 14909 / 8 = 1863.625（沒接單的人以 0 計）
@@ -133,19 +133,19 @@ GO
 WITH CityRevenue AS (
 	SELECT
 		c.City,
-		SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS 總金額
+		SUM(COALESCE(d.Quantity * d.UnitPrice, 0)) AS total_amount
 	FROM dbo.Customers AS c
 	LEFT JOIN dbo.Orders AS o ON c.CustomerID = o.CustomerID
 	LEFT JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	GROUP BY c.City
 )
-SELECT City, 總金額
+SELECT City, total_amount
 FROM CityRevenue
-WHERE 總金額 > (
-	SELECT AVG(總金額)
+WHERE total_amount > (
+	SELECT AVG(total_amount)
 	FROM CityRevenue
 )
-ORDER BY 總金額 DESC;
+ORDER BY total_amount DESC;
 GO
 -- 預期：台北 6980.00、台中 4340.00
 -- 全部城市平均 = (6980 + 4340 + 3130 + 1839) / 4 = 4072.25
@@ -156,7 +156,7 @@ WITH OrderTotal AS (
 	SELECT
 		o.OrderID,
 		o.CustomerID,
-		SUM(d.Quantity * d.UnitPrice) AS 訂單金額
+		SUM(d.Quantity * d.UnitPrice) AS order_amount
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	GROUP BY o.OrderID, o.CustomerID
@@ -164,20 +164,20 @@ WITH OrderTotal AS (
 CustomerStats AS (
 	SELECT
 		CustomerID,
-		COUNT(*) AS 訂單數,
-		SUM(訂單金額) AS 總金額
+		COUNT(*) AS order_count,
+		SUM(order_amount) AS total_amount
 	FROM OrderTotal
 	GROUP BY CustomerID
 )
 SELECT
 	c.CompanyName,
-	s.訂單數,
-	s.總金額
+	s.order_count,
+	s.total_amount
 FROM CustomerStats AS s
 INNER JOIN dbo.Customers AS c ON s.CustomerID = c.CustomerID
-WHERE s.總金額 >= 1000
-	AND s.訂單數 <= 2
-ORDER BY s.總金額 DESC;
+WHERE s.total_amount >= 1000
+	AND s.order_count <= 2
+ORDER BY s.total_amount DESC;
 GO
 -- 預期：星河電子 2 筆 2060.00、大同工廠 2 筆 1850.00、
 --       藍鵡食品 2 筆 1464.00、貝塔科技 2 筆 1070.00
@@ -192,8 +192,8 @@ WITH Months AS (
 	WHERE MonthStart < CAST('2014-12-01' AS DATE)
 )
 SELECT
-	DATEPART(MONTH, m.MonthStart) AS 月份,
-	COUNT(o.OrderID) AS 訂單數
+	DATEPART(MONTH, m.MonthStart) AS month_no,
+	COUNT(o.OrderID) AS order_count
 FROM Months AS m
 LEFT JOIN dbo.Orders AS o
 	ON o.OrderDate >= m.MonthStart
@@ -218,8 +218,8 @@ VALUES (@CustomerID, 1, CAST('2014-06-01' AS DATE), 50.00);
 DECLARE @OrderID INT = SCOPE_IDENTITY();
 
 SELECT
-	@CustomerID AS 新客戶編號,
-	@OrderID AS 新訂單編號,
+	@CustomerID AS new_customer_id,
+	@OrderID AS new_order_id,
 	c.CompanyName,
 	o.OrderDate,
 	o.ShipFee
@@ -247,7 +247,7 @@ UPDATE dbo.Products
 SET UnitPrice = UnitPrice * 1.1
 WHERE Category = N'零食';
 
-SELECT @@ROWCOUNT AS 受影響筆數;
+SELECT @@ROWCOUNT AS affected_rows;
 
 SELECT ProductID, ProductName, UnitPrice
 FROM dbo.Products
@@ -281,7 +281,7 @@ INNER JOIN dbo.Customers AS c ON o.CustomerID = c.CustomerID
 WHERE c.City = N'台北'
 	AND o.ShipFee IS NULL;
 
-SELECT @@ROWCOUNT AS 受影響筆數;
+SELECT @@ROWCOUNT AS affected_rows;
 
 SELECT o.OrderID, c.CompanyName, o.ShipFee
 FROM dbo.Orders AS o
@@ -318,8 +318,8 @@ BEGIN TRY
 END TRY
 BEGIN CATCH
 	SELECT
-		ERROR_NUMBER() AS 錯誤編號,
-		ERROR_MESSAGE() AS 錯誤訊息;
+		ERROR_NUMBER() AS error_number,
+		ERROR_MESSAGE() AS error_message;
 END CATCH;
 
 -- 13-2 正確順序：明細 → 訂單 → 客戶
@@ -328,9 +328,9 @@ DELETE FROM dbo.Orders WHERE OrderID = @OrderID;
 DELETE FROM dbo.Customers WHERE CustomerID = @CustomerID;
 
 SELECT
-	(SELECT COUNT(*) FROM dbo.Customers WHERE CustomerID = @CustomerID) AS 客戶,
-	(SELECT COUNT(*) FROM dbo.Orders WHERE OrderID = @OrderID) AS 訂單,
-	(SELECT COUNT(*) FROM dbo.OrderDetails WHERE OrderID = @OrderID) AS 明細;
+	(SELECT COUNT(*) FROM dbo.Customers WHERE CustomerID = @CustomerID) AS customer_count,
+	(SELECT COUNT(*) FROM dbo.Orders WHERE OrderID = @OrderID) AS order_count_ref,
+	(SELECT COUNT(*) FROM dbo.OrderDetails WHERE OrderID = @OrderID) AS detail_count;
 
 IF @@TRANCOUNT > 0
 	ROLLBACK TRANSACTION;
@@ -356,7 +356,7 @@ WHEN NOT MATCHED THEN
 	INSERT (ProductName, Category, UnitPrice, Discontinued)
 	VALUES (s.ProductName, N'電子', s.UnitPrice, 0)
 OUTPUT
-	$action AS 動作,
+	$action AS action,
 	inserted.ProductID,
 	inserted.ProductName,
 	inserted.UnitPrice;

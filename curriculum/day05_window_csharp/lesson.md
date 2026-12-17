@@ -22,7 +22,7 @@ SELECT
 	CustomerID,
 	OrderID,
 	OrderDate,
-	COUNT(*) OVER (PARTITION BY CustomerID) AS 該客戶訂單數
+	COUNT(*) OVER (PARTITION BY CustomerID) AS customer_order_count
 FROM dbo.Orders
 WHERE OrderDate < CAST('2015-01-01' AS DATE);
 ```
@@ -88,11 +88,11 @@ WHERE rn <= 3;
 ```sql
 SELECT
 	CustomerID,
-	COUNT(*) AS 訂單數,
+	COUNT(*) AS order_count,
 	ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS rn,
 	RANK()       OVER (ORDER BY COUNT(*) DESC) AS rnk,
 	DENSE_RANK() OVER (ORDER BY COUNT(*) DESC) AS dense_rnk,
-	NTILE(3)     OVER (ORDER BY COUNT(*) DESC) AS 三等分
+	NTILE(3)     OVER (ORDER BY COUNT(*) DESC) AS ntile_group
 FROM dbo.Orders
 WHERE OrderDate < CAST('2015-01-01' AS DATE)
 GROUP BY CustomerID;
@@ -144,8 +144,8 @@ ORDER BY Category, rn;
 ```sql
 WITH MonthlyRevenue AS (
 	SELECT
-		DATEPART(MONTH, o.OrderDate) AS 月份,
-		SUM(d.Quantity * d.UnitPrice) AS 營業額
+		DATEPART(MONTH, o.OrderDate) AS month_no,
+		SUM(d.Quantity * d.UnitPrice) AS revenue
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	WHERE o.OrderDate >= CAST('2014-01-01' AS DATE)
@@ -153,12 +153,12 @@ WITH MonthlyRevenue AS (
 	GROUP BY DATEPART(MONTH, o.OrderDate)
 )
 SELECT
-	月份,
-	營業額,
-	LAG(營業額) OVER (ORDER BY 月份) AS 上月營業額,
-	營業額 - LAG(營業額) OVER (ORDER BY 月份) AS 月增減
+	month_no,
+	revenue,
+	LAG(revenue) OVER (ORDER BY month_no) AS prev_month_revenue,
+	revenue - LAG(revenue) OVER (ORDER BY month_no) AS month_diff
 FROM MonthlyRevenue
-ORDER BY 月份;
+ORDER BY month_no;
 ```
 
 - `LAG(運算式, 偏移量, 預設值)`：預設偏移量 1、預設值 NULL
@@ -176,12 +176,12 @@ SELECT
 	FIRST_VALUE(o.OrderDate) OVER (
 		PARTITION BY o.CustomerID
 		ORDER BY o.OrderDate
-	) AS 該客戶首張訂單日,
+	) AS first_order_date,
 	LAST_VALUE(o.OrderDate) OVER (
 		PARTITION BY o.CustomerID
 		ORDER BY o.OrderDate
 		ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-	) AS 該客戶末張訂單日
+	) AS last_order_date
 FROM dbo.Orders AS o
 WHERE o.OrderDate < CAST('2015-01-01' AS DATE);
 ```
@@ -199,16 +199,16 @@ WHERE o.OrderDate < CAST('2015-01-01' AS DATE);
 
 ```sql
 -- 1) 全域總額：每一列都附上同一個數字
-SUM(d.Quantity * d.UnitPrice) OVER () AS 全部營業額
+SUM(d.Quantity * d.UnitPrice) OVER () AS total_revenue
 
 -- 2) 分組總額：每列附上「該客戶」的總額
-SUM(d.Quantity * d.UnitPrice) OVER (PARTITION BY o.CustomerID) AS 該客戶總額
+SUM(d.Quantity * d.UnitPrice) OVER (PARTITION BY o.CustomerID) AS customer_total
 
 -- 3) 累計：依日期從頭加到目前這一列
 SUM(d.Quantity * d.UnitPrice) OVER (
 	ORDER BY o.OrderDate, o.OrderID
 	ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-) AS 累計營業額
+) AS running_total
 ```
 
 ### 4.1 ROWS 與 RANGE 的差異（重要）
@@ -224,13 +224,13 @@ RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 
 ```sql
 -- 同一日期會被視為同一組（預設 RANGE）
-SUM(Amount) OVER (ORDER BY OrderDate) AS 累計_RANGE
+SUM(Amount) OVER (ORDER BY OrderDate) AS running_total_range
 
 -- 嚴格逐列累計（建議明寫）
 SUM(Amount) OVER (
 	ORDER BY OrderDate, OrderID
 	ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-) AS 累計_ROWS
+) AS running_total_rows
 ```
 
 規則：**做累計時明寫 `ROWS`，並把排序鍵補到唯一（例如再加主鍵）。**
@@ -242,7 +242,7 @@ SUM(Amount) OVER (
 AVG(Amount) OVER (
 	ORDER BY OrderDate, OrderID
 	ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
-) AS 三筆移動平均
+) AS moving_avg_3
 ```
 
 frame 的常見組合：
@@ -260,12 +260,12 @@ frame 的常見組合：
 SELECT
 	o.OrderID,
 	o.CustomerID,
-	SUM(d.Quantity * d.UnitPrice) AS 訂單金額,
+	SUM(d.Quantity * d.UnitPrice) AS order_amount,
 	CAST(
 		100.0 * SUM(d.Quantity * d.UnitPrice)
 			/ SUM(SUM(d.Quantity * d.UnitPrice)) OVER (PARTITION BY o.CustomerID)
 		AS DECIMAL(10,2)
-	) AS 占客戶百分比
+	) AS customer_pct
 FROM dbo.Orders AS o
 INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 WHERE o.OrderDate < CAST('2015-01-01' AS DATE)
@@ -348,12 +348,12 @@ OFFSET 10 ROWS FETCH NEXT 10 ROWS ONLY;
 -- 取金額最高的前 3 名，同分一併列出
 SELECT TOP (3) WITH TIES
 	o.OrderID,
-	SUM(d.Quantity * d.UnitPrice) AS 訂單金額
+	SUM(d.Quantity * d.UnitPrice) AS order_amount
 FROM dbo.Orders AS o
 INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 WHERE o.OrderDate < CAST('2015-01-01' AS DATE)
 GROUP BY o.OrderID
-ORDER BY 訂單金額 DESC;
+ORDER BY order_amount DESC;
 ```
 
 `WITH TIES` 必須搭配 `ORDER BY`；同分可能回傳超過 N 筆。
@@ -371,7 +371,7 @@ SELECT
 		WHERE c2.City = c.City
 		ORDER BY c2.CompanyName
 		FOR XML PATH(''), TYPE
-	).value('.', 'NVARCHAR(MAX)'), 1, 1, N'') AS 客戶清單
+	).value('.', 'NVARCHAR(MAX)'), 1, 1, N'') AS customer_list
 FROM dbo.Customers AS c
 GROUP BY c.City;
 ```
@@ -386,8 +386,8 @@ GROUP BY c.City;
 ```sql
 WITH MonthlyRevenue AS (
 	SELECT
-		DATEPART(MONTH, o.OrderDate) AS 月份,
-		SUM(d.Quantity * d.UnitPrice) AS 營業額
+		DATEPART(MONTH, o.OrderDate) AS month_no,
+		SUM(d.Quantity * d.UnitPrice) AS revenue
 	FROM dbo.Orders AS o
 	INNER JOIN dbo.OrderDetails AS d ON o.OrderID = d.OrderID
 	WHERE o.OrderDate >= CAST('2014-01-01' AS DATE)
@@ -395,16 +395,16 @@ WITH MonthlyRevenue AS (
 	GROUP BY DATEPART(MONTH, o.OrderDate)
 )
 SELECT
-	月份,
-	營業額,
-	LAG(營業額) OVER (ORDER BY 月份) AS 上月,
+	month_no,
+	revenue,
+	LAG(revenue) OVER (ORDER BY month_no) AS prev_month,
 	CAST(
-		100.0 * (營業額 - LAG(營業額) OVER (ORDER BY 月份))
-			/ NULLIF(LAG(營業額) OVER (ORDER BY 月份), 0)
+		100.0 * (revenue - LAG(revenue) OVER (ORDER BY month_no))
+			/ NULLIF(LAG(revenue) OVER (ORDER BY month_no), 0)
 		AS DECIMAL(10,2)
-	) AS 成長率百分比
+	) AS growth_pct
 FROM MonthlyRevenue
-ORDER BY 月份;
+ORDER BY month_no;
 ```
 
 - `NULLIF(分母, 0)` 避免除以零

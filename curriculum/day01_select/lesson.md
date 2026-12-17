@@ -132,8 +132,8 @@ let g:dbs = {
 | `date('now')`、`julianday()` | `GETDATE()`、`DATEADD()`、`DATEDIFF()`、`DATENAME()` | T-SQL 沒有 SQLite 那套日期函數族，日期靠這幾個函數組合 |
 | 型別親和（affinity）：存什麼型別都行 | **嚴格型別**＋隱含轉換規則 | `'abc' > 5` 在 SQLite 常常「可以」，在 SQL Server 會報錯或產生意外的隱含轉換（Day 3 專講） |
 | 檔案型資料庫，`sqlite3 xxx.db` | 伺服器型：常駐服務，多使用者同時連線 | 所以有「交易、鎖定、權限」的概念（Day 4） |
-| 沒有真正的 schema 分離 | `資料庫.dbo.資料表` 三段式命名 | `learning_db.dbo.Customers`；同資料庫內可只寫 `dbo.Customers` |
-| 型別：TEXT/INTEGER/REAL | `NVARCHAR`/`INT`/`DECIMAL(10,2)` 等明確型別 | NVARCHAR = Unicode，中文務必用它（VARCHAR 存中文會出問題） |
+| 沒有真正的 schema 分離 | `資料庫.dbo.table_name` 三段式命名 | `learning_db.dbo.Customers`；同資料庫內可只寫 `dbo.Customers` |
+| data_type：TEXT/INTEGER/REAL | `NVARCHAR`/`INT`/`DECIMAL(10,2)` 等明確型別 | NVARCHAR = Unicode，中文務必用它（VARCHAR 存中文會出問題） |
 
 保留一個好習慣就好：**SQL 大部分基礎語法（SELECT/WHERE/JOIN/GROUP BY）是跨資料庫通用的**，
 你已有的 SQL 直覺多半能延用，只需記住上面這些「換了工具」的部分。
@@ -156,7 +156,7 @@ SELECT ProductName, UnitPrice
 FROM dbo.Products;
 
 -- 別名（AS 可省略；結果標題換名字，不改資料表內容）
-SELECT ProductName AS 產品名稱, UnitPrice AS 單價
+SELECT ProductName AS product_name, UnitPrice AS unit_price
 FROM dbo.Products;
 
 -- 算術運算式：算「小計」
