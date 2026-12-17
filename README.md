@@ -1,7 +1,7 @@
 # sql learning
 
 自學 SQL 的教材與練習專案：為了新工作（C# 開發＋SQL Server 2014）而建。
-目標是用 5 天密集課程，從 SQLite 基礎銜接企業級 T-SQL，並學會在 C# 中安全地操作資料庫。
+目標是用 10 天（2 週）零基礎課程，建立可自學的 SQL 基礎，能在 SQL Server 2014 環境下完成查詢、JOIN、安全的資料異動，並看懂後續進階主題的入門地圖。
 
 ## 快速開始
 
@@ -40,6 +40,8 @@ tools/test.sh                                 # 檢查工具自己的測試（�
 
 ## 課程內容
 
+目前為 5 天版既有教材（已完成）；10 天零基礎改版規劃已確認，見 [`curriculum/README.md`](curriculum/README.md)。
+
 | 天數 | 主題 |
 |------|------|
 | [Day 1](curriculum/day01_select/lesson.md) | 連線與 sqlcmd、SQLite→T-SQL 遷移、SELECT、WHERE ✅ |
@@ -49,7 +51,7 @@ tools/test.sh                                 # 檢查工具自己的測試（�
 | [Day 5](curriculum/day05_window_csharp/lesson.md) | 視窗函數、實務食譜、C# 串接（SqlClient/Dapper/EF Core） ✅ |
 
 每天的資料夾包含：`lesson.md`（觀念）、`exercises.sql`（練習）、`answers.sql`（答案與解說）。
-完整架構見 [`curriculum/README.md`](curriculum/README.md)，進度見 [`TODO.md`](TODO.md)。
+完整架構與 10 天改版規劃見 [`curriculum/README.md`](curriculum/README.md)，進度見 [`TODO.md`](TODO.md)。
 
 ## 工具
 

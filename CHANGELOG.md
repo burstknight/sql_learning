@@ -3,6 +3,7 @@
 
 ## [Unreleased]
 ### [Added]
+- `curriculum/README.md`：新增 10 天（2 週）零基礎改版規劃（Day 01-10 路線、A 路線終點、零基礎改版原則與規劃後目錄結構），目前既有 5 天版內容維持不變。
 - `tools/sqlcheck/`：離線 T-SQL 2014 檢查器——ScriptDom `TSql120Parser`（2014 文法）＋ DacFx `SqlServerVersion.Sql120` 模型（抓不存在的資料表／欄位）＋ `compat2014.txt` 黑名單（補 `STRING_AGG`、`TRIM` 等解析器放行的 2016+ 函式）。
 - `tools/check.sh`：一行檢查 `curriculum/` 下所有 `.sql` 是否符合 SQL Server 2014，不需要資料庫；有問題時離開碼為 1。
 - `tools/test.sh` 與 `tools/sqlcheck/tests/`：檢查工具的自測案例（一份乾淨 2014 語法、一份故意違規的 2016+ 語法、以及教材本身）。
@@ -23,7 +24,10 @@
 - `AGENTS.md`：新增「工作流程（Workflow）」章節——動工前確認、編輯規範、Commit 規則（每次修改都要提交，且說明改了什麼與為何）、大變動拆成多次 commit、CHANGELOG 與 TODO 維護方式、Python 一律使用 `uv`、未經允許不得 push、完成前檢查清單與回報格式。
 
 ### [Changed]
-- `AGENTS.md`：`## Repo status` 改為 5 天教材全部完成並經實機驗證，載明 Day 5 的 C# 範圍只到文章與可複製片段（沒有專案、沒有 C# 建置），並補上實機驗證指令（`sqlcmd -b -f 65001`）、CP950 輸出解碼、交易回滾後以 `COUNT(*)`／`CHECKSUM_AGG` 複查，以及「回滾的 INSERT 仍會推進識別值」的提醒。
+- `README.md`：專案定位改為 10 天（2 週）零基礎課程；課程總覽標示目前仍為 5 天版既有教材，並連到 10 天改版規劃。
+- `curriculum/README.md`：由 5 天密集版說明改為 10 天零基礎版規劃（含每日路線、節奏、使用方式與零基礎改版原則），同時保留現有 5 天版結構說明。
+- `TODO.md`：新增 10 天零基礎改版規劃已確認的紀錄，並新增後續改版待辦（目錄重編、Day 01-10 內容改寫、索引/驗證同步）。
+- `AGENTS.md`：`## Repo status` 改為「5 天版已完成並經驗證、10 天零基礎改版規劃已確認、內容改寫尚未開始」，避免代理誤解目前狀態。
 - `AGENTS.md`：註明驗證指令是舊版 ODBC `sqlcmd.exe` 寫法；若用 go-sqlcmd 連本機 SQLEXPRESS 需改用 `lpc:` + `-N disable`（原因與實測見 `curriculum/common/SETUP.md` §1.7）。
 - `README.md`：課程總覽的 Day 5 改為連結 `curriculum/day05_window_csharp/lesson.md` 並標記完成。
 - `curriculum/README.md`：5 天教材全部完成，資料夾結構加入 `day05_window_csharp/`。

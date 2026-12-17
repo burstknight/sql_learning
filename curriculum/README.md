@@ -1,24 +1,33 @@
-# SQL 自學教材：5 天密集版
+# SQL 自學教材：10 天零基礎版（2 週）
 
-目標：從 SQLite 基礎銜接企業級 SQL Server，最終能在 C# 專案中安全地操作資料庫。
+目標：讓 SQL 零基礎的學習者，用兩週時間建立可自學的 SQL 基礎，能在 SQL Server 2014 環境下完成查詢、JOIN、安全的資料異動，並看懂後續進階主題的入門地圖。
 
 - 目標資料庫：**SQL Server（T-SQL）**，公司環境為 SQL Server 2014 Express（`localhost\SQLEXPRESS`）
-- 適合對象：會 C#、有淺薄 SQLite 基礎、SQL 新手
-- 每天投入：4～5 小時
+- 適合對象：SQL 零基礎（可有 C# 背景，但課程前段不預設 SQL 經驗）
+- 節奏：每課約 1.5～2.5 小時（可自行拉長），共 10 天 / 2 週
+- 路線：**A（基礎優先）** — 以查詢＋JOIN＋安全 DML＋交易觀念為主；視窗函數/效能/C# 串接做入門地圖
 
-## 每日路線圖
+## 每日路線圖（規劃）
 
-| 天數 | 資料夾 | 主題 | 重點 |
-|------|--------|------|------|
-| Day 1 | `day01_select/` | 連線＋SELECT 基礎 | 連上 SQL Server、sqlcmd 互動介面、SQLite→T-SQL 遷移、SELECT、WHERE |
-| Day 2 | `day02_aggregate_join/` | 聚合＋JOIN | GROUP BY、HAVING、各種 JOIN、多表關聯 |
-| Day 3 | `day03_subquery_dml/` | 子查詢＋資料操作 | 子查詢、CTE、INSERT/UPDATE/DELETE 安全實務 |
-| Day 4 | `day04_transaction_perf/` | 交易＋效能＋T-SQL 程式 | 交易與隔離級別、索引與執行計畫、變數與流程控制 |
-| Day 5 | `day05_window_csharp/` | 視窗函數＋實務＋C# 串接 | ROW_NUMBER 等、常用食譜、SqlClient/Dapper/EF Core |
+> 目前 repo 中的既有教材仍在 `day01_select/`～`day05_window_csharp/`（5 天版，已完成）。
+> 下表是已確認的 10 天改版規劃；目錄重編與內容改寫尚未開始，進度見 `../../TODO.md`。
 
-5 天教材均已完成；進度與待辦見 `TODO.md`。
+| 天數 | 規劃資料夾 | 主題 | 重點 | 來源/備註 |
+|------|------------|------|------|-----------|
+| Day 01 | `day01/` | 資料庫與第一個查詢 | 資料庫/資料表/列/欄/主鍵概念、連線、載入 `seed.sql`、sqlcmd `1>`/`2>`/`GO`、第一個 `SELECT` | 由 Day 1 §1 拆出＋零基礎概念 |
+| Day 02 | `day02/` | SELECT 基礎與排序 | 選欄位、`*` 的風險、別名、運算式、註解、`ORDER BY`、`TOP N` | 由 Day 1 §3.1/3.4/3.5/TOP 拆出 |
+| Day 03 | `day03/` | WHERE 條件篩選 | 比較運算子、`AND/OR/NOT` 與括號、`IN`、`BETWEEN`、日期範圍左閉右開 | 由 Day 1 §4.1-4.4 拆出 |
+| Day 04 | `day04/` | NULL 與文字比對 | `IS NULL` 三值邏輯、`COALESCE`、字串 `+` 與 NULL 陷阱、`LIKE`（`%`/`_`）、`N'...'`、`DISTINCT` | 由 Day 1 §3.2/4.5/4.6 補強 |
+| Day 05 | `day05/` | 查詢順序、分頁與 T-SQL 差異 | `SELECT` 邏輯順序、`OFFSET/FETCH` 逐段拆解與分頁、SQLite→T-SQL 對照、Week 1 複習 | 由 Day 1 §2/§3.3 補強（含 OFFSET/FETCH 詳解） |
+| Day 06 | `day06/` | 彙總資料 | `COUNT/SUM/AVG/MIN/MAX`、`GROUP BY`、`HAVING`、`WHERE` vs `HAVING` | 由 Day 2 前半拆出 |
+| Day 07 | `day07/` | JOIN 合併多張表 | PK/FK、`INNER JOIN`、`LEFT JOIN`、找沒有對應資料、其他 JOIN 簡介 | 由 Day 2 後半拆出 |
+| Day 08 | `day08/` | 子查詢與 CTE 入門 | 子查詢（`WHERE/SELECT/FROM`）、`IN/EXISTS`、CTE 入門、可讀性比較 | 由 Day 3 前半放慢節奏 |
+| Day 09 | `day09/` | 安全地修改資料與交易觀念 | `INSERT/UPDATE/DELETE`、先 `SELECT` 再改、`BEGIN TRAN`/`ROLLBACK`/`COMMIT`、交易基本觀念 | 由 Day 3 DML + Day 4 交易入門（A 路線） |
+| Day 10 | `day10/` | 進階入門地圖（選讀） | `ROW_NUMBER` 入門、索引/執行計畫直覺、T-SQL 變數/`TRY...CATCH` 概念、C# 安全查詢入門（參數化） | 由 Day 4/5 精簡為入門地圖 |
 
 ## 資料夾結構
+
+目前（5 天版，既有內容）：
 
 ```
 curriculum/
@@ -37,14 +46,30 @@ curriculum/
 └── day05_window_csharp/    ← 結構同上
 ```
 
+規劃改版後（10 天版，待實作）：
+
+```
+curriculum/
+├── common/            ← 不變：SETUP.md / docker-compose.yml / seed.sql
+├── day01/ ... day10/  ← 每天同樣維持 lesson.md / exercises.sql / answers.sql
+```
+
 ## 使用方式
 
 1. 環境還沒就緒或連不上時，先看 [`common/SETUP.md`](common/SETUP.md)
-2. 每天先讀 `lesson.md`，邊讀邊在 sqlcmd 裡試範例
+2. 每天先讀 `lesson.md`，邊讀邊在 sqlcmd 裡試範例（也可用 DbGate 之類 GUI 輔助看表結構與結果，但仍要自己寫 SQL）
 3. 做 `exercises.sql`（每題有提示，先自己寫再看 `answers.sql`）
 4. 練習檔可直接在 sqlcmd 互動模式貼上執行，或用 `sqlcmd -i exercises.sql` 整份跑
 5. 寫完可用 `tools/check.sh`（在專案根目錄執行）離線檢查語法是否符合 SQL Server 2014，
-   不需要連線；規則與限制見根目錄 `README.md` 的「教材檢查（離線）」章節
+	 不需要連線；規則與限制見根目錄 `README.md` 的「教材檢查（離線）」章節
+
+## 零基礎改版原則（規劃）
+
+- 每個範例固定格式：**這句在做什麼 → SQL → 逐段拆解 → 結果/為什麼 → 常見錯誤**（短例用註解，易混淆點用小段落＋表格）。
+- 第一次出現的名詞就地解釋（資料表、列、欄、主鍵、外鍵、NULL、條件、排序…），不預設 SQL 經驗。
+- 每天開頭有「今天學完你會什麼」，結尾有「自我檢查清單」與常見卡關。
+- 練習題分基礎/挑戰，提示更具體；答案補上新手容易誤解的點。
+- SQL 仍以 **SQL Server 2014** 相容為準；⚠️ 標示代表 2014 不可用的語法。
 
 ## 練習環境 vs 公司環境
 
