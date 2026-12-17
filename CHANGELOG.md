@@ -7,6 +7,7 @@
 - `tools/check.sh`：一行檢查 `curriculum/` 下所有 `.sql` 是否符合 SQL Server 2014，不需要資料庫；有問題時離開碼為 1。
 - `tools/test.sh` 與 `tools/sqlcheck/tests/`：檢查工具的自測案例（一份乾淨 2014 語法、一份故意違規的 2016+ 語法、以及教材本身）。
 - `curriculum/common/SETUP.md`：安裝與環境設定手冊——公司 SQL Server 2014 Express 連線與驗證（主線）、Windows 靜默安裝、x86_64 Linux Docker 佈署、ARM64（樹莓派 5）實測不可行結論、疑難排解。
+- `curriculum/common/SETUP.md`：補上 go-sqlcmd（v1.11.0）連本機 `localhost\SQLEXPRESS` 的實測紀錄（1.7）——服務/協定狀態、`lpc:` + `-N disable` 試錯矩陣、原因與根治方式；並在 1.1/1.2/1.6 與疑難排解表補上對應說明。
 - `curriculum/README.md`：5 天 SQL 教材學習路線圖、資料夾結構、環境對照與工具清單。
 - `TODO.md`：教材產出進度追蹤。
 - `curriculum/common/docker-compose.yml`：一鍵啟動練習用 SQL Server（Azure SQL Edge，ARM64）。
@@ -23,6 +24,7 @@
 
 ### [Changed]
 - `AGENTS.md`：`## Repo status` 改為 5 天教材全部完成並經實機驗證，載明 Day 5 的 C# 範圍只到文章與可複製片段（沒有專案、沒有 C# 建置），並補上實機驗證指令（`sqlcmd -b -f 65001`）、CP950 輸出解碼、交易回滾後以 `COUNT(*)`／`CHECKSUM_AGG` 複查，以及「回滾的 INSERT 仍會推進識別值」的提醒。
+- `AGENTS.md`：註明驗證指令是舊版 ODBC `sqlcmd.exe` 寫法；若用 go-sqlcmd 連本機 SQLEXPRESS 需改用 `lpc:` + `-N disable`（原因與實測見 `curriculum/common/SETUP.md` §1.7）。
 - `README.md`：課程總覽的 Day 5 改為連結 `curriculum/day05_window_csharp/lesson.md` 並標記完成。
 - `curriculum/README.md`：5 天教材全部完成，資料夾結構加入 `day05_window_csharp/`。
 - `TODO.md`：勾選 Day 5 與「全部完成後更新根目錄 README」，並修正錯字。

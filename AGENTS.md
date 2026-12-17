@@ -41,6 +41,11 @@ with safe database access from C#.
   sqlcmd -S localhost\SQLEXPRESS -E -d learning_db -b -f 65001 -i curriculum\day05_window_csharp\answers.sql
   ```
 
+  This command is for the **old ODBC `sqlcmd.exe`** (shared memory + no encryption by default).
+  For **go-sqlcmd** (v1.x, TCP + encryption by default), connecting to the local SQLEXPRESS
+  instance may hang or fail TLS; use `-S lpc:localhost\SQLEXPRESS -N disable` instead (see
+  `curriculum/common/SETUP.md` §1.7 for the measured trial/error record). Flag semantics differ
+  between the two tools, so confirm with `sqlcmd --version` before mixing docs.
   Output is CP950 on this machine; decode it before diffing the expected values. DML/DDL
   exercises are wrapped in transactions that end with `IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;`,
   so running them must not change the data. Re-check `COUNT(*)` plus `CHECKSUM_AGG` afterwards.

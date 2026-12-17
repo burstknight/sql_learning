@@ -22,8 +22,11 @@
       想辦法讓 Day 3 之後的 DDL／DML 也能驗證
 - [ ] 檢查工具延伸：掃描 `lesson.md` 的 SQL 程式碼區塊（跳過標 ⚠️ 的新版語法示範），
       讓教材本文的範例也自動驗證
-- [ ] **到公司實測 `SETUP.md` 第 1 章（公司環境章節）**：sqlcmd 實際路徑與連線、
-      伺服器名確認、`seed.sql` 在 SQL Server 2014 實跑，並回填驗證清單（1.6）
+- [x] 本機實測 `SETUP.md` 第 1 章的 SQLEXPRESS 連線（go-sqlcmd v1.11.0 vs 舊版 ODBC sqlcmd）：
+      確認服務/協定狀態（Browser 停用、TCP/IP 停用、Shared Memory 啟用）、記錄 `lpc:` + `-N disable`
+      的試錯矩陣與原因，並回填 1.1/1.2/1.6/1.7（見 `curriculum/common/SETUP.md`）
+- [ ] **到公司機器實測 `SETUP.md` 第 1 章剩餘項目**：公司那台的 sqlcmd 路徑/版本、
+      伺服器名與帳號權限確認、`seed.sql` 在公司 SQL Server 2014 實跑，並回填驗證清單（1.6）
 - [ ] 如有機會實測 `SETUP.md` 第 2 章（Windows 靜默安裝）——僅在有閒置 Windows 機器時
 - [ ] 使用者回饋 Day 1/2 內容後修正
 - [x] 全部完成後更新根目錄 `README.md`

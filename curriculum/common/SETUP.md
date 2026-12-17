@@ -23,7 +23,7 @@
 
 以下依既有知識整理，**待實際到公司連線後驗證並回填**（驗證清單見 1.6）。
 
-### 1.1 sqlcmd 在哪
+### 1.1 sqlcmd 在哪（以及你拿到的是哪一種）
 
 SQL Server 2014 Express 安裝時通常附帶 sqlcmd（命令列工具）。開 cmd 或
 PowerShell 輸入 `sqlcmd -?`，有版本資訊就是可用。
@@ -39,18 +39,33 @@ PowerShell 輸入 `sqlcmd -?`，有版本資訊就是可用。
 都沒有就到 <https://github.com/microsoft/go-sqlcmd/releases> 下載 Windows 版
 （單一執行檔，放到任何 PATH 目錄即可）。
 
+**兩種 `sqlcmd` 行為不同，本機實測時要分清楚：**
+
+| | 舊版 ODBC `sqlcmd.exe` | go-sqlcmd（v1.x） |
+|---|---|---|
+| 取得方式 | SQL Server/ODBC Client Tools 附帶（如 `...\ODBC\110\Tools\Binn\SQLCMD.EXE`） | GitHub / `scoop` 等單一執行檔（如 `sqlcmd.exe` shim） |
+| 本機連線預設 | shared memory、不加密 | **TCP**、**要求加密** |
+| 連本機 `SQLEXPRESS` | `sqlcmd -S localhost\SQLEXPRESS -E` 可直接通 | 需 `-S lpc:localhost\SQLEXPRESS -N disable`（見 1.2、1.7） |
+
+本 repo 的 `AGENTS.md` 驗證指令是以**舊版 ODBC sqlcmd** 為準；若你用的是 go-sqlcmd，要自己補上 `lpc:` 與 `-N disable`，旗標語意也不完全相同（`sqlcmd --version` 可確認自己拿到哪一種）。
+
 ### 1.2 第一次連線
 
 ```bat
+:: 舊版 ODBC sqlcmd.exe（本機預設 shared memory、不加密）
 sqlcmd -S localhost\SQLEXPRESS -E
 1> SELECT @@VERSION;
 2> GO
+
+:: go-sqlcmd（v1.x）：本機 SQLEXPRESS 常見要加 lpc: 與 -N disable（原因見 1.7）
+sqlcmd -S lpc:localhost\SQLEXPRESS -N disable -E -Q "SELECT @@VERSION;"
 ```
 
 - `-E`：Windows 驗證（用登入 Windows 的身分，不用密碼）。混合模式環境下建議優先用它
-- SQL 驗證：`sqlcmd -S localhost\SQLEXPRESS -U some_user`（省略 `-P` 會提示輸入密碼）
+- SQL 驗證：`sqlcmd -S localhost\SQLEXPRESS -U some_user`（省略 `-P` 會提示輸入密碼）；go-sqlcmd 同樣改成 `-S lpc:localhost\SQLEXPRESS -N disable ...`
 - 公司若有提供專屬學習帳號，優先用它，別拿系統管理員帳號練習
 - cmd/PowerShell 中 `\S` 不用跳脫；若在 bash 或腳本中外傳，整個伺服器名加引號
+- 若 go-sqlcmd 連線「一下完就卡住」或出現 TLS 錯誤，直接看 1.7 的實測紀錄
 
 ### 1.3 建立練習資料庫
 
@@ -85,14 +100,57 @@ Windows 上的 SQL Server 可以裝多個「實例」，用名稱區分。`local
 | 沒有 SQL Agent（排程代理） | 依賴排程的教學範例不能用，先跳過 |
 | CPU/記憶體使用上限 | 練習無感 |
 
-### 1.6 到公司後的驗證清單 ⚠️
+### 1.6 驗證清單（本機已實測一部分／公司環境仍待確認）⚠️
 
-1. `sqlcmd -?`——可用？路徑是什麼？（回填 1.1）
-2. `sqlcmd -S localhost\SQLEXPRESS -E -Q "SELECT @@VERSION;"`——版本字串含 `2014`？
-   伺服器名真的是 `localhost\SQLEXPRESS`？（回填 1.2）
-3. 可建資料庫：`-Q "CREATE DATABASE learning_db_test; DROP DATABASE learning_db_test;"`
-4. 完整跑一次 1.3 的 seed.sql 流程
-5. 有異動就把實際值回填到本章
+**本機（2026-10-20）已確認：**
+
+- [x] `sqlcmd` 有兩種：舊版 ODBC `...\ODBC\110\Tools\Binn\SQLCMD.EXE`（v12.0.5000.0）與 go-sqlcmd `C:\Users\sa1bo\scoop\shims\sqlcmd.exe`（v1.11.0），行為不同（見 1.1）
+- [x] 伺服器名為 `localhost\SQLEXPRESS`；`SELECT @@VERSION` 回傳 `Microsoft SQL Server 2014 - 12.0.2000.8 (X64) Express Edition ... on Windows NT 6.3 (Build 19045)`
+- [x] 服務/協定狀態（本機）：`MSSQL$SQLEXPRESS` Running、`SQLBrowser` **Stopped**、`SQLWriter` Running；SQLEXPRESS 網路協定為 `Sm` Enabled=1、`Tcp` Enabled=0、`Np` Enabled=0（見 1.7）
+- [x] go-sqlcmd 可用寫法已實測：`sqlcmd -S lpc:localhost\SQLEXPRESS -N disable -E ...`（見 1.7）
+
+**仍待到公司機器確認：**
+
+- [ ] 公司那台的 sqlcmd 實際路徑/版本（是舊版 ODBC 還是 go-sqlcmd）
+- [ ] 公司那台伺服器名是否同為 `localhost\SQLEXPRESS`、版本/Edition 字串
+- [ ] 可建資料庫：`-Q "CREATE DATABASE learning_db_test; DROP DATABASE learning_db_test;"`
+- [ ] 完整跑一次 1.3 的 seed.sql 流程（`-d learning_db` 查得到資料）
+- [ ] 有異動就把實際值回填到本章
+
+
+### 1.7 go-sqlcmd 連 SQLEXPRESS 的實測紀錄（本機，2026-10-20）✅
+
+這一節記錄「為什麼 go-sqlcmd 要加 `lpc:` 和 `-N disable`」，方便之後避開同樣的坑。
+
+**環境**
+
+- go-sqlcmd：`C:\Users\sa1bo\scoop\shims\sqlcmd.exe`，`Version: v1.11.0`
+- 對照用舊版 ODBC：`C:\Program Files (x86)\Microsoft SQL Server\Client SDK\ODBC\110\Tools\Binn\SQLCMD.EXE`（v12.0.5000.0）
+- 伺服器：`Microsoft SQL Server 2014 - 12.0.2000.8 (X64) Express Edition (64-bit) on Windows NT 6.3 <X64> (Build 19045)`
+- 服務：`MSSQL$SQLEXPRESS` Running、`SQLBrowser` **Stopped**、`SQLWriter` Running
+- SQLEXPRESS 網路協定（`MSSQL12.SQLEXPRESS\...\SuperSocketNetLib`）：`Sm` Enabled=1、`Tcp` Enabled=0、`Np` Enabled=0
+
+**試錯矩陣（go-sqlcmd v1.11.0，Windows 驗證 `-E`）**
+
+| # | 指令 | 結果 | 原因 |
+|---|---|---|---|
+| 1 | `sqlcmd -S "lpc:localhost\SQLEXPRESS" -N disable -E -Q "SELECT @@VERSION"` | **成功**，回傳 2014 版本 | 走 shared memory + 不加密 |
+| 2 | `sqlcmd -S "localhost\SQLEXPRESS" -N disable -E -Q "SELECT 1"` | **卡住**，無任何輸出；15 秒逾時後手動終止 | 預設走 TCP；具名執行個體要靠 SQL Browser（UDP 1434）查動態埠，但 Browser 停用且 TCP/IP 也停用，連線階段就卡住 |
+| 3 | `sqlcmd -S "lpc:localhost\SQLEXPRESS" -E -Q "SELECT 1"` | **立即失敗**：`TLS Handshake failed: tls: server selected unsupported protocol version 301` | 已透過 shared memory 接上伺服器，但 go-sqlcmd 預設要求加密；2014 RTM 只談 TLS 1.0（0x0301），現代 Go TLS 拒絕 |
+| 4 | `sqlcmd -S "localhost\SQLEXPRESS" -E -Q "SELECT 1"` | **卡住**，無任何輸出；15 秒逾時後手動終止 | 先卡在 TCP/Browser 解析，根本沒走到 TLS，所以表現是卡住而非 TLS 錯誤 |
+
+**怎麼分開判斷**
+
+- `lpc:` 解的是「找不到/連不到具名執行個體」：它強制走本機 shared memory（LPC），不經 TCP、不需要 Browser、不需要知道埠號。
+- `-N disable` 解的是「TLS 交握失敗」：它關閉加密，避開 2014 的 TLS 1.0 與現代 Go TLS 不相容的問題（本機連線可接受）。
+- 兩個問題獨立，所以 #4 會先卡在前者、#3 會直接暴露後者；兩者都要處理才會像 #1 一樣成功。
+
+**根治/替代方案（依需求選）**
+
+- 只想本機練 SQL：維持 `-S lpc:localhost\SQLEXPRESS -N disable -E`，或直接用舊版 ODBC `sqlcmd.exe`（本機預設 shared memory + 不加密）。
+- 想走 TCP：在 SQL Server 組態管理員啟用 SQLEXPRESS 的 TCP/IP 並重啟服務，且啟動 SQL Server Browser；或把 SQLEXPRESS 固定成靜態埠後改用 `-S tcp:localhost,<port>`（不依賴 Browser）。
+- 想保留加密：在 2014 端啟用 TLS 1.2（更新/Schannel/憑證設定）；或在 go-sqlcmd 端用信任憑證選項（例如 `-C`）並確認協定相容。`-N disable` 是關閉加密，不是修好 TLS。
+- 注意：go-sqlcmd 的旗標與舊版 ODBC `sqlcmd` 不完全相同（例如舊版用 `-N` 代表加密、go-sqlcmd 用 `-N disable/true/...`）；混用文件時先看 `sqlcmd --version`。
 
 ---
 
@@ -299,6 +357,8 @@ jemalloc 崩潰應該就會消失，可以直接跑 `mcr.microsoft.com/azure-sql
 |------|-----------|
 | `Login failed for user 'sa'` | 密碼打錯，或容器是用不同密碼建立的：`docker compose down -v` 重來最快 |
 | `TCP connection was refused` | 容器還沒好（初次啟動約 10～30 秒）或沒在跑：`docker ps`、`docker logs sql_learning_db` |
+| go-sqlcmd 連 `localhost\SQLEXPRESS` 一下完就卡住、完全沒輸出 | go-sqlcmd 預設走 TCP；具名執行個體要靠 SQL Browser（UDP 1434）解析動態埠。若 Browser 停用或 TCP/IP 未啟用就會卡住。改用 `-S lpc:localhost\SQLEXPRESS`（本機 shared memory），或啟用 TCP/IP + SQL Browser／改固定埠後用 `-S tcp:localhost,<port>`（見 1.7） |
+| go-sqlcmd 報 `TLS Handshake failed: tls: server selected unsupported protocol version 301` | go-sqlcmd 預設要求加密；SQL Server 2014 RTM 常只談 TLS 1.0，現代 Go TLS 拒絕。加 `-N disable`（本機可接受）；或啟用 TLS 1.2 並設定憑證／用 `-C` 信任憑證（見 1.7） |
 | `The database 'learning_db' does not exist` | 還沒載入 seed.sql（第 1.3 或 3.3 節） |
 | 連得上但中文變亂碼 | 終端機編碼：`locale` 應含 UTF-8 |
 | SQL 指令貼上沒反應 | sqlcmd 要獨立一行 `GO` 才會執行（見 Day 1 lesson） |
