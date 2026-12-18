@@ -3,6 +3,7 @@
 
 ## [Unreleased]
 ### [Added]
+- `curriculum/archive_5day/`：集中封存原 5 天密集版教材（`day01_select/`～`day05_window_csharp/`）並新增 `README.md` 說明其為對照封存、現行改版在 `../10day/`。
 - `curriculum/day01/`～`curriculum/day05/`：新增 10 天零基礎版 Day 01-05 教材（各含 `lesson.md`、`exercises.sql`、`answers.sql`）——Day 01 資料庫/連線/sqlcmd/第一個 SELECT、Day 02 欄位別名運算式排序與 TOP、Day 03 WHERE 條件篩選與日期範圍、Day 04 NULL/COALESCE/LIKE/DISTINCT、Day 05 查詢邏輯順序與 OFFSET/FETCH 分頁（含逐段拆解與分頁公式）；範例採零基礎說明格式，SQL 維持 SQL Server 2014 相容。
 - `curriculum/README.md`：新增 10 天（2 週）零基礎改版規劃（Day 01-10 路線、A 路線終點、零基礎改版原則與規劃後目錄結構），目前既有 5 天版內容維持不變。
 - `tools/sqlcheck/`：離線 T-SQL 2014 檢查器——ScriptDom `TSql120Parser`（2014 文法）＋ DacFx `SqlServerVersion.Sql120` 模型（抓不存在的資料表／欄位）＋ `compat2014.txt` 黑名單（補 `STRING_AGG`、`TRIM` 等解析器放行的 2016+ 函式）。
@@ -25,10 +26,12 @@
 - `AGENTS.md`：新增「工作流程（Workflow）」章節——動工前確認、編輯規範、Commit 規則（每次修改都要提交，且說明改了什麼與為何）、大變動拆成多次 commit、CHANGELOG 與 TODO 維護方式、Python 一律使用 `uv`、未經允許不得 push、完成前檢查清單與回報格式。
 
 ### [Changed]
-- `README.md`：專案定位改為 10 天（2 週）零基礎課程；課程總覽標示目前仍為 5 天版既有教材，並連到 10 天改版規劃。
-- `curriculum/README.md`：由 5 天密集版說明改為 10 天零基礎版規劃（含每日路線、節奏、使用方式與零基礎改版原則），同時保留現有 5 天版結構說明。
-- `TODO.md`：新增 10 天零基礎改版規劃已確認的紀錄，並新增後續改版待辦（目錄重編、Day 01-10 內容改寫、索引/驗證同步）。
-- `AGENTS.md`：`## Repo status` 改為「5 天版已完成並經驗證、10 天零基礎改版規劃已確認、內容改寫尚未開始」，避免代理誤解目前狀態。
+- `curriculum/`：將原 5 天版移入 `curriculum/archive_5day/`、將 10 天零基礎版 Day 01-05 集中到 `curriculum/10day/`，避免兩套教材混在同一層目錄。
+- `README.md`：專案定位改為 10 天（2 週）零基礎課程；快速開始與課程總覽改指向 `curriculum/10day/`，並標示 5 天版已封存於 `curriculum/archive_5day/`。
+- `curriculum/README.md`：由 5 天密集版說明改為 10 天零基礎版規劃（含每日路線、節奏、使用方式與零基礎改版原則），並明確區分 `10day/` 現行版與 `archive_5day/` 封存版。
+- `TODO.md`：新增 10 天零基礎改版規劃已確認的紀錄，並更新目錄重編進度（5 天版封存/10 天版集中完成，Day 06-10 待補）。
+- `AGENTS.md`：`## Repo status` 與範例路徑改為新目錄結構（`curriculum/10day/`、`curriculum/archive_5day/`）。
+- `tools/check.sh`：註解範例補上 `curriculum/10day/day01` 與 `curriculum/archive_5day/day01_select`。
 - `AGENTS.md`：註明驗證指令是舊版 ODBC `sqlcmd.exe` 寫法；若用 go-sqlcmd 連本機 SQLEXPRESS 需改用 `lpc:` + `-N disable`（原因與實測見 `curriculum/common/SETUP.md` §1.7）。
 - `README.md`：課程總覽的 Day 5 改為連結 `curriculum/day05_window_csharp/lesson.md` 並標記完成。
 - `curriculum/README.md`：5 天教材全部完成，資料夾結構加入 `day05_window_csharp/`。

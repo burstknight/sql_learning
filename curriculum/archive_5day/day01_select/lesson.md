@@ -18,7 +18,7 @@
 
 sqlcmd 是微軟官方的終端機 SQL 工具，就是你要的「類似 sqlite3」的互動式介面。
 安裝與環境設定（公司連線、Docker 練習庫、疑難排解）見
-[`common/SETUP.md`](../common/SETUP.md)，這裡只講今天要用的連線。
+[`common/SETUP.md`](../../common/SETUP.md)，這裡只講今天要用的連線。
 
 主練習環境是公司的 SQL Server 2014 Express——最接近工作現場、也最準：
 

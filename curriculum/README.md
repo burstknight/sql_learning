@@ -9,50 +9,44 @@
 
 ## 每日路線圖
 
-> Day 01-05 的零基礎版已建立（`day01/`～`day05/`）。6～10 天仍在規劃/撰寫中；
-> 既有 5 天版教材仍保留在 `day01_select/`～`day05_window_csharp/` 供對照。
+> Day 01-05 的零基礎版已建立（`10day/day01/`～`10day/day05/`）。6～10 天仍在規劃/撰寫中；
+> 既有 5 天版教材已集中封存在 `archive_5day/`（`day01_select/`～`day05_window_csharp/`）供對照。
 > 進度見根目錄 `../TODO.md`。
 
 | 天數 | 規劃資料夾 | 主題 | 重點 | 來源/備註 |
 |------|------------|------|------|-----------|
-| Day 01 | `day01/` | 資料庫與第一個查詢 | 資料庫/資料表/列/欄/主鍵概念、連線、載入 `seed.sql`、sqlcmd `1>`/`2>`/`GO`、第一個 `SELECT` | 由 Day 1 §1 拆出＋零基礎概念 |
-| Day 02 | `day02/` | SELECT 基礎與排序 | 選欄位、`*` 的風險、別名、運算式、註解、`ORDER BY`、`TOP N` | 由 Day 1 §3.1/3.4/3.5/TOP 拆出 |
-| Day 03 | `day03/` | WHERE 條件篩選 | 比較運算子、`AND/OR/NOT` 與括號、`IN`、`BETWEEN`、日期範圍左閉右開 | 由 Day 1 §4.1-4.4 拆出 |
-| Day 04 | `day04/` | NULL 與文字比對 | `IS NULL` 三值邏輯、`COALESCE`、字串 `+` 與 NULL 陷阱、`LIKE`（`%`/`_`）、`N'...'`、`DISTINCT` | 由 Day 1 §3.2/4.5/4.6 補強 |
-| Day 05 | `day05/` | 查詢順序、分頁與 T-SQL 差異 | `SELECT` 邏輯順序、`OFFSET/FETCH` 逐段拆解與分頁、SQLite→T-SQL 對照、Week 1 複習 | 由 Day 1 §2/§3.3 補強（含 OFFSET/FETCH 詳解） |
-| Day 06 | `day06/` | 彙總資料 | `COUNT/SUM/AVG/MIN/MAX`、`GROUP BY`、`HAVING`、`WHERE` vs `HAVING` | 待撰寫；由 Day 2 前半拆出 |
-| Day 07 | `day07/`（待撰寫） | JOIN 合併多張表 | PK/FK、`INNER JOIN`、`LEFT JOIN`、找沒有對應資料、其他 JOIN 簡介 | 由 Day 2 後半拆出 |
-| Day 08 | `day08/`（待撰寫） | 子查詢與 CTE 入門 | 子查詢（`WHERE/SELECT/FROM`）、`IN/EXISTS`、CTE 入門、可讀性比較 | 由 Day 3 前半放慢節奏 |
-| Day 09 | `day09/`（待撰寫） | 安全地修改資料與交易觀念 | `INSERT/UPDATE/DELETE`、先 `SELECT` 再改、`BEGIN TRAN`/`ROLLBACK`/`COMMIT`、交易基本觀念 | 由 Day 3 DML + Day 4 交易入門（A 路線） |
-| Day 10 | `day10/`（待撰寫） | 進階入門地圖（選讀） | `ROW_NUMBER` 入門、索引/執行計畫直覺、T-SQL 變數/`TRY...CATCH` 概念、C# 安全查詢入門（參數化） | 由 Day 4/5 精簡為入門地圖 |
+| Day 01 | `10day/day01/` | 資料庫與第一個查詢 | 資料庫/資料表/列/欄/主鍵概念、連線、載入 `seed.sql`、sqlcmd `1>`/`2>`/`GO`、第一個 `SELECT` | 由 Day 1 §1 拆出＋零基礎概念 |
+| Day 02 | `10day/day02/` | SELECT 基礎與排序 | 選欄位、`*` 的風險、別名、運算式、註解、`ORDER BY`、`TOP N` | 由 Day 1 §3.1/3.4/3.5/TOP 拆出 |
+| Day 03 | `10day/day03/` | WHERE 條件篩選 | 比較運算子、`AND/OR/NOT` 與括號、`IN`、`BETWEEN`、日期範圍左閉右開 | 由 Day 1 §4.1-4.4 拆出 |
+| Day 04 | `10day/day04/` | NULL 與文字比對 | `IS NULL` 三值邏輯、`COALESCE`、字串 `+` 與 NULL 陷阱、`LIKE`（`%`/`_`）、`N'...'`、`DISTINCT` | 由 Day 1 §3.2/4.5/4.6 補強 |
+| Day 05 | `10day/day05/` | 查詢順序、分頁與 T-SQL 差異 | `SELECT` 邏輯順序、`OFFSET/FETCH` 逐段拆解與分頁、SQLite→T-SQL 對照、Week 1 複習 | 由 Day 1 §2/§3.3 補強（含 OFFSET/FETCH 詳解） |
+| Day 06 | `10day/day06/` | 彙總資料 | `COUNT/SUM/AVG/MIN/MAX`、`GROUP BY`、`HAVING`、`WHERE` vs `HAVING` | 待撰寫；由 Day 2 前半拆出 |
+| Day 07 | `10day/day07/`（待撰寫） | JOIN 合併多張表 | PK/FK、`INNER JOIN`、`LEFT JOIN`、找沒有對應資料、其他 JOIN 簡介 | 由 Day 2 後半拆出 |
+| Day 08 | `10day/day08/`（待撰寫） | 子查詢與 CTE 入門 | 子查詢（`WHERE/SELECT/FROM`）、`IN/EXISTS`、CTE 入門、可讀性比較 | 由 Day 3 前半放慢節奏 |
+| Day 09 | `10day/day09/`（待撰寫） | 安全地修改資料與交易觀念 | `INSERT/UPDATE/DELETE`、先 `SELECT` 再改、`BEGIN TRAN`/`ROLLBACK`/`COMMIT`、交易基本觀念 | 由 Day 3 DML + Day 4 交易入門（A 路線） |
+| Day 10 | `10day/day10/`（待撰寫） | 進階入門地圖（選讀） | `ROW_NUMBER` 入門、索引/執行計畫直覺、T-SQL 變數/`TRY...CATCH` 概念、C# 安全查詢入門（參數化） | 由 Day 4/5 精簡為入門地圖 |
 
 ## 資料夾結構
-
-目前（5 天版，既有內容）：
 
 ```
 curriculum/
 ├── README.md          ← 本檔案
-├── common/
+├── common/            ← 共用：兩版教材都用同一套環境與種子資料
 │   ├── SETUP.md            ← 安裝與連線手冊（公司環境主線、Docker、疑難排解）
 │   ├── docker-compose.yml  ← 練習用資料庫（需 x86_64 或 4KB 頁核心，見 SETUP.md 第 4 章）
 │   └── seed.sql            ← 範例資料庫（模擬公司訂單系統，全課程共用）
-├── day01_select/
-│   ├── lesson.md      ← 觀念講解
-│   ├── exercises.sql  ← 練習題（含提示）
-│   └── answers.sql    ← 參考答案＋解說
-├── day02_aggregate_join/   ← 結構同上
-├── day03_subquery_dml/     ← 結構同上
-├── day04_transaction_perf/ ← 結構同上
-└── day05_window_csharp/    ← 結構同上
-```
-
-規劃改版後（10 天版，待實作）：
-
-```
-curriculum/
-├── common/            ← 不變：SETUP.md / docker-compose.yml / seed.sql
-├── day01/ ... day10/  ← 每天同樣維持 lesson.md / exercises.sql / answers.sql
+├── 10day/             ← 現行 10 天零基礎版（進行中，Day 06-10 待補）
+│   ├── day01/ ... day05/   ← 每天同樣維持 lesson.md / exercises.sql / answers.sql
+│   └── （待補）day06/ ... day10/
+└── archive_5day/      ← 原 5 天密集版（已完成，保留對照；見 archive_5day/README.md）
+	├── day01_select/
+	│   ├── lesson.md      ← 觀念講解
+	│   ├── exercises.sql  ← 練習題（含提示）
+	│   └── answers.sql    ← 參考答案＋解說
+	├── day02_aggregate_join/   ← 結構同上
+	├── day03_subquery_dml/     ← 結構同上
+	├── day04_transaction_perf/ ← 結構同上
+	└── day05_window_csharp/    ← 結構同上
 ```
 
 ## 使用方式

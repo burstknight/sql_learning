@@ -13,19 +13,20 @@
 cd curriculum\common
 sqlcmd -S localhost\SQLEXPRESS -E -i seed.sql
 
-:: 2. 從 Day 1 開始
-cd ..\day01_select
+:: 2. 從 10 天零基礎版 Day 01 開始
+cd ..\10day\day01
 ```
 
-sqlcmd 公司 SQL Server 通常已附帶；安裝與驗證方式見 `curriculum/common/SETUP.md`。
+sqlcmd 公司 SQL Server 通常已附帶；安裝與驗證方式見 curriculum/common/SETUP.md。
 
 ## 教材檢查（離線）
 
 不用連資料庫也能確認教材寫的 T-SQL 是 SQL Server 2014 能跑的（需要 .NET 8 以上 SDK）：
 
 ```bash
-tools/check.sh                                # 檢查 curriculum 下所有 .sql
-tools/check.sh curriculum/day01_select        # 只檢查某一天
+tools/check.sh                                # 檢查 curriculum 下所有 .sql（含 10day 與 archive_5day）
+tools/check.sh curriculum/10day/day01         # 只檢查 10 天版某一天
+tools/check.sh curriculum/archive_5day/day01_select  # 只檢查 5 天版某一天（封存對照）
 tools/check.sh 某個檔案.sql --verbose          # 順便列出每個檔案幾個批次
 tools/test.sh                                 # 檢查工具自己的測試（乾淨／違規各一份樣本）
 ```
@@ -40,18 +41,19 @@ tools/test.sh                                 # 檢查工具自己的測試（�
 
 ## 課程內容
 
-目前為 5 天版既有教材（已完成）；10 天零基礎改版規劃已確認，見 [`curriculum/README.md`](curriculum/README.md)。
+現行為 **10 天零基礎版**（`curriculum/10day/`，進行中；Day 01-05 已建立，Day 06-10 待補）。原 5 天密集版已集中封存於 `curriculum/archive_5day/` 供對照（說明見 [`curriculum/archive_5day/README.md`](curriculum/archive_5day/README.md)）。
 
 | 天數 | 主題 |
 |------|------|
-| [Day 1](curriculum/day01_select/lesson.md) | 連線與 sqlcmd、SQLite→T-SQL 遷移、SELECT、WHERE ✅ |
-| [Day 2](curriculum/day02_aggregate_join/lesson.md) | 聚合、GROUP BY/HAVING、JOIN ✅ |
-| [Day 3](curriculum/day03_subquery_dml/lesson.md) | 子查詢、CTE、INSERT/UPDATE/DELETE 安全實務 ✅ |
-| [Day 4](curriculum/day04_transaction_perf/lesson.md) | 交易與隔離級別、索引與執行計畫、T-SQL 程式 ✅ |
-| [Day 5](curriculum/day05_window_csharp/lesson.md) | 視窗函數、實務食譜、C# 串接（SqlClient/Dapper/EF Core） ✅ |
+| [Day 01](curriculum/10day/day01/lesson.md) | 資料庫與第一個查詢 ✅ |
+| [Day 02](curriculum/10day/day02/lesson.md) | SELECT 基礎與排序 ✅ |
+| [Day 03](curriculum/10day/day03/lesson.md) | WHERE 條件篩選 ✅ |
+| [Day 04](curriculum/10day/day04/lesson.md) | NULL 與文字比對 ✅ |
+| [Day 05](curriculum/10day/day05/lesson.md) | 查詢順序、分頁與 T-SQL 差異 ✅ |
+| Day 06-10 | 彙總/JOIN/子查詢與 CTE/安全 DML 與交易/進階入門地圖（待撰寫） |
 
 每天的資料夾包含：`lesson.md`（觀念）、`exercises.sql`（練習）、`answers.sql`（答案與解說）。
-完整架構與 10 天改版規劃見 [`curriculum/README.md`](curriculum/README.md)，進度見 [`TODO.md`](TODO.md)。
+完整路線與資料夾結構見 [`curriculum/README.md`](curriculum/README.md)，進度見 [`TODO.md`](TODO.md)。
 
 ## 工具
 
@@ -76,3 +78,4 @@ tools/test.sh                                 # 檢查工具自己的測試（�
 ## 授權
 
 MIT，見 [LICENSE](LICENSE)。
+

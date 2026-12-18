@@ -6,11 +6,12 @@ Self-study SQL curriculum. The completed 5-day dense version is being restructur
 10-day (2-week) zero-baseline version (plan confirmed; content rewrite not started yet).
 See `curriculum/README.md` for the 10-day roadmap and `TODO.md` for progress.
 
-- Existing 5-day content is written and live-validated in `curriculum/day01_select/`～
-	`day05_window_csharp/`: Day 1 SELECT, Day 2 aggregates/JOIN, Day 3 subqueries/DML,
-	Day 4 transactions/performance, Day 5 window functions plus C# access. Day 5's C# section is
-	**prose and copyable snippets only** — there is no compiled project, no `.csproj`, and no C#
-	build step in this repo.
+- Existing 5-day content is archived under `curriculum/archive_5day/`
+	(`day01_select/`～`day05_window_csharp/`: Day 1 SELECT, Day 2 aggregates/JOIN, Day 3
+	subqueries/DML, Day 4 transactions/performance, Day 5 window functions plus C# access). Day 5's
+	C# section is **prose and copyable snippets only** — there is no compiled project, no `.csproj`,
+	and no C# build step in this repo. The 10-day zero-baseline rewrite lives under `curriculum/10day/`
+	(Day 01-05 exist; Day 06-10 pending).
 - Target dialect is **SQL Server 2014**. Syntax that only exists in newer versions must be marked
 	with ⚠️ in the lessons, because the company server is 2014.
 - Practice environment: the company SQL Server 2014 Express instance `localhost\SQLEXPRESS`
@@ -21,7 +22,8 @@ See `curriculum/README.md` for the 10-day roadmap and `TODO.md` for progress.
 
 	```bash
 	tools/check.sh                        # all .sql under curriculum/
-	tools/check.sh curriculum/day01_select
+	tools/check.sh curriculum/10day/day01
+	tools/check.sh curriculum/archive_5day/day01_select
 	tools/check.sh path/to/file.sql --verbose
 	tools/test.sh                         # self-tests of the checker
 	```
@@ -40,7 +42,7 @@ See `curriculum/README.md` for the 10-day roadmap and `TODO.md` for progress.
 	seed rows. Exact command (the `-f 65001` is required for UTF-8 input):
 
 	```bat
-	sqlcmd -S localhost\SQLEXPRESS -E -d learning_db -b -f 65001 -i curriculum\day05_window_csharp\answers.sql
+	sqlcmd -S localhost\SQLEXPRESS -E -d learning_db -b -f 65001 -i curriculum\archive_5day\day05_window_csharp\answers.sql
 	```
 
 	This command is for the **old ODBC `sqlcmd.exe`** (shared memory + no encryption by default).
@@ -89,7 +91,7 @@ See `curriculum/README.md` for the 10-day roadmap and `TODO.md` for progress.
 ```
 doc: 新增 Day 3 課程 - 子查詢與 CTE
 
-新增 curriculum/day03_subquery_dml/ 下的 lesson.md、exercises.sql 與 answers.sql，
+新增 curriculum/archive_5day/day03_subquery_dml/ 下的 lesson.md、exercises.sql 與 answers.sql，
 涵蓋子查詢、CTE 以及 INSERT/UPDATE/DELETE 的安全寫法。
 
 Why: 5 天路線圖的 Day 3 原本只有一個資料夾名，學員沒有教材可讀；補齊後
@@ -102,7 +104,7 @@ Day 1→3 的進度才連得起來，exercises.sql 也才有對應的參考答�
 
 - Split when a change is too big to review, verify, or revert as one unit.
 - Split along this order: content → support files → docs/index updates. Example (a new curriculum day):
-	1. `doc: 新增 Day 3 課程內容` — `curriculum/day03_subquery_dml/lesson.md`
+	1. `doc: 新增 Day 3 課程內容` — `curriculum/archive_5day/day03_subquery_dml/lesson.md`
 	2. `doc: 新增 Day 3 練習題與答案` — `exercises.sql`, `answers.sql`
 	3. `doc: 更新 README 與 TODO 的 Day 3 進度` — `README.md`, `curriculum/README.md`, `TODO.md`, `CHANGELOG.md`
 - Every commit must leave the repository in a usable state — no commit may break the docs, the
