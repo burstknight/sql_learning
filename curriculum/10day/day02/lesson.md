@@ -274,6 +274,44 @@ GO
 
 ### 6.3 `TOP` 的 sibling：`WITH TIES`
 
+`WITH TIES` 的重點是：**不要在「並列」的地方硬切斷**。
+
+先看一般的 `TOP`：
+
+- `TOP N` 會先依 `ORDER BY` 排好，再只拿前 `N` 筆，拿滿就停。
+
+加上 `WITH TIES` 後：
+
+- `TOP N WITH TIES` 也是先拿前 `N` 筆。
+- 但拿到第 `N` 筆之後，會再往下看：後面的資料如果在 `ORDER BY` 欄位上的值，跟第 `N` 筆**一樣**（並列 / tie），就一起帶上。
+- 一直到值不一樣才停，所以結果可能會**超過 N 筆**。
+
+> 判斷「並列」的依據是 `ORDER BY` 的欄位值，不是整列內容都相同。  
+> `WITH TIES` 要搭配 `ORDER BY` 才有意義（SQL Server 使用 `WITH TIES` 時需要 `ORDER BY`）。
+
+用一個最直覺的例子（依分數由高到低）：
+
+| Name  | Score |
+|-------|------:|
+| Alice | 90    |
+| Bob   | 90    |
+| Carol | 80    |
+
+```sql
+SELECT TOP 1 Name, Score
+FROM dbo.Scores
+ORDER BY Score DESC;
+-- 結果：Alice（只有 1 筆）
+
+SELECT TOP 1 WITH TIES Name, Score
+FROM dbo.Scores
+ORDER BY Score DESC;
+-- 結果：Alice、Bob（2 筆，因為 Bob 的 90 和第 1 名並列）
+-- Carol 是 80，不並列，不會被帶進來
+```
+
+回到課文的例子：
+
 ```sql
 SELECT TOP 1 WITH TIES ProductName, Category
 FROM dbo.Products
@@ -281,7 +319,14 @@ ORDER BY Category;
 GO
 ```
 
-白話：取「與第 1 名同組」的所有列。以 `Category` 排序時，會把所有同類別的產品都拿出來。
+這裡排序依據是 `Category`（類別）：
+
+- `TOP 1`：只拿排序後的第 1 筆產品。
+- `TOP 1 WITH TIES`：拿到第 1 筆後，繼續把 `Category` 跟第 1 筆相同的產品都帶上。
+
+因為同一個類別的產品，`Category` 值都一樣，所以會把**第一個類別的整組產品**都拿出來。這就是「與第 1 名同組」的意思——這裡的「同組」指的是 `ORDER BY` 的值相同（同一個 Category）。
+
+（`seed.sql` 裡每個類別各有 3 筆產品，所以這個查詢會回傳 3 筆，而不是 1 筆。）
 
 > 這是 SQL Server 既有語法（2014 可用），不是新功能。
 

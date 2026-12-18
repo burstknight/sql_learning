@@ -26,6 +26,7 @@
 - `AGENTS.md`：新增「工作流程（Workflow）」章節——動工前確認、編輯規範、Commit 規則（每次修改都要提交，且說明改了什麼與為何）、大變動拆成多次 commit、CHANGELOG 與 TODO 維護方式、Python 一律使用 `uv`、未經允許不得 push、完成前檢查清單與回報格式。
 
 ### [Changed]
+- `curriculum/10day/day02/lesson.md`：補強 6.3 節 `WITH TIES` 的說明——拆解 `TOP N` 與 `WITH TIES` 的差異、以分數並列小表對照範例、說明「並列」依 `ORDER BY` 欄位值判斷且需搭配 `ORDER BY`，並把課文範例對回 `seed.sql` 的產品類別筆數。
 - `curriculum/`：將原 5 天版移入 `curriculum/archive_5day/`、將 10 天零基礎版 Day 01-05 集中到 `curriculum/10day/`，避免兩套教材混在同一層目錄。
 - `README.md`：專案定位改為 10 天（2 週）零基礎課程；快速開始與課程總覽改指向 `curriculum/10day/`，並標示 5 天版已封存於 `curriculum/archive_5day/`。
 - `curriculum/README.md`：由 5 天密集版說明改為 10 天零基礎版規劃（含每日路線、節奏、使用方式與零基礎改版原則），並明確區分 `10day/` 現行版與 `archive_5day/` 封存版。
