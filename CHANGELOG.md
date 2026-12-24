@@ -3,6 +3,7 @@
 
 ## [Unreleased]
 ### [Added]
+- `curriculum/10day/day09/exercises.sql`、`answers.sql`：Day 09 練習與參考答案（共 7 題，含 INSERT/UPDATE/DELETE、UPDATE + JOIN、SCOPE_IDENTITY()、交易回滾觀察與三表新增挑戰題），全部包在交易中並回滾；`-- 預期：` 已於本機 SQL Server 2014 Express 實跑核對，並以 `COUNT(*)` 與 `CHECKSUM_AGG` 確認資料未變。
 - `curriculum/10day/day09/lesson.md`：新增 10 天零基礎版 Day 09「安全地修改資料與交易觀念」課程——`INSERT`/`UPDATE`/`DELETE`、先 `SELECT` 再改與 `@@ROWCOUNT` 核對、`SCOPE_IDENTITY()`、`UPDATE + JOIN`，以及 `BEGIN TRANSACTION`/`ROLLBACK`/`COMMIT` 保命三步驟（不含 `TRY...CATCH` 與隔離級別）。
 - `curriculum/10day/day08/exercises.sql`、`answers.sql`：Day 08 練習與參考答案（共 7 題，含純量子查詢、IN 子查詢、NOT EXISTS、衍生資料表、CTE 改寫與 CTE 訂單金額挑戰題），`-- 預期：` 已於本機 SQL Server 2014 Express 實跑核對。
 - `curriculum/10day/day08/lesson.md`：新增 10 天零基礎版 Day 08「子查詢與 CTE 入門」課程——純量子查詢、`IN` 子查詢、`NOT IN` 遇 NULL 地雷與 `NOT EXISTS` 解法、`FROM` 衍生資料表、單一 CTE，以及子查詢/JOIN/CTE 的選用對照。
