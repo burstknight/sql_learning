@@ -3,6 +3,7 @@
 
 ## [Unreleased]
 ### [Added]
+- `curriculum/10day/day08/lesson.md`：新增 10 天零基礎版 Day 08「子查詢與 CTE 入門」課程——純量子查詢、`IN` 子查詢、`NOT IN` 遇 NULL 地雷與 `NOT EXISTS` 解法、`FROM` 衍生資料表、單一 CTE，以及子查詢/JOIN/CTE 的選用對照。
 - `curriculum/10day/day07/exercises.sql`、`answers.sql`：Day 07 練習與參考答案（共 7 題，含 INNER/LEFT JOIN、找未下單客戶、三表明細金額、JOIN＋分組與四表 DISTINCT 挑戰題），`-- 預期：` 已於本機 SQL Server 2014 Express 實跑核對。
 - `curriculum/10day/day07/lesson.md`：新增 10 天零基礎版 Day 07「JOIN 合併多張表」課程——補充外鍵觀念（接續 Day 01 主鍵）、`INNER JOIN`、`LEFT JOIN` 與 `IS NULL` 找沒有對應資料、`ON` vs `WHERE` 陷阱、三表串接與歷史成交價提醒。
 - `curriculum/10day/day06/exercises.sql`、`answers.sql`：Day 06 練習與參考答案（共 7 題，含總數/平均、各類別分組、NULL 分組、`HAVING` 與組合挑戰題），`-- 預期：` 已於本機 SQL Server 2014 Express 實跑核對。
