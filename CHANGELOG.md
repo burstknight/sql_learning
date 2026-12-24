@@ -3,6 +3,7 @@
 
 ## [Unreleased]
 ### [Added]
+- `curriculum/10day/day10/exercises.sql`、`answers.sql`：Day 10 練習與參考答案（共 6 題，含 ROW_NUMBER 分組編號、每組最新一筆、變數條件、第二週總複習、TRY...CATCH 結構與金額排名挑戰題），全部只讀 2014 年訂單；`-- 預期：` 已於本機 SQL Server 2014 Express 實跑核對。
 - `curriculum/10day/day10/lesson.md`：新增 10 天零基礎版 Day 10「進階入門地圖（選讀）」——`ROW_NUMBER()` 與每組前 N 筆入門、索引與 SARGable 直覺（兌現 Day 04 預告）、`DECLARE` 與 `TRY...CATCH` 概念、C# 參數化查詢與照別名讀欄位（兌現 Day 02 預告，純片段不建專案）、Week 2 總複習與後續學習地圖。
 - `curriculum/10day/day09/exercises.sql`、`answers.sql`：Day 09 練習與參考答案（共 7 題，含 INSERT/UPDATE/DELETE、UPDATE + JOIN、SCOPE_IDENTITY()、交易回滾觀察與三表新增挑戰題），全部包在交易中並回滾；`-- 預期：` 已於本機 SQL Server 2014 Express 實跑核對，並以 `COUNT(*)` 與 `CHECKSUM_AGG` 確認資料未變。
 - `curriculum/10day/day09/lesson.md`：新增 10 天零基礎版 Day 09「安全地修改資料與交易觀念」課程——`INSERT`/`UPDATE`/`DELETE`、先 `SELECT` 再改與 `@@ROWCOUNT` 核對、`SCOPE_IDENTITY()`、`UPDATE + JOIN`，以及 `BEGIN TRANSACTION`/`ROLLBACK`/`COMMIT` 保命三步驟（不含 `TRY...CATCH` 與隔離級別）。
