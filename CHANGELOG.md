@@ -3,6 +3,7 @@
 
 ## [Unreleased]
 ### [Added]
+- `curriculum/10day/day06/exercises.sql`、`answers.sql`：Day 06 練習與參考答案（共 7 題，含總數/平均、各類別分組、NULL 分組、`HAVING` 與組合挑戰題），`-- 預期：` 已於本機 SQL Server 2014 Express 實跑核對。
 - `curriculum/10day/day06/lesson.md`：新增 10 天零基礎版 Day 06「彙總資料」課程——聚合函式（`COUNT(*)` vs `COUNT(欄)` 的 NULL 陷阱、`SUM/AVG/MIN/MAX`）、`GROUP BY` 分組、`HAVING` 濾組、`WHERE` vs `HAVING`，並補完 Day 05 的邏輯順序為 `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY`；SQL 維持 SQL Server 2014 相容。
 - `curriculum/archive_5day/`：集中封存原 5 天密集版教材（`day01_select/`～`day05_window_csharp/`）並新增 `README.md` 說明其為對照封存、現行改版在 `../10day/`。
 - `curriculum/day01/`～`curriculum/day05/`：新增 10 天零基礎版 Day 01-05 教材（各含 `lesson.md`、`exercises.sql`、`answers.sql`）——Day 01 資料庫/連線/sqlcmd/第一個 SELECT、Day 02 欄位別名運算式排序與 TOP、Day 03 WHERE 條件篩選與日期範圍、Day 04 NULL/COALESCE/LIKE/DISTINCT、Day 05 查詢邏輯順序與 OFFSET/FETCH 分頁（含逐段拆解與分頁公式）；範例採零基礎說明格式，SQL 維持 SQL Server 2014 相容。
