@@ -9,7 +9,7 @@
 
 ## 每日路線圖
 
-> Day 01-05 的零基礎版已建立（`10day/day01/`～`10day/day05/`）。6～10 天仍在規劃/撰寫中；
+> 10 天零基礎版已全部建立（`10day/day01/`～`10day/day10/`）；
 > 既有 5 天版教材已集中封存在 `archive_5day/`（`day01_select/`～`day05_window_csharp/`）供對照。
 > 進度見根目錄 `../TODO.md`。
 
@@ -20,11 +20,11 @@
 | Day 03 | `10day/day03/` | WHERE 條件篩選 | 比較運算子、`AND/OR/NOT` 與括號、`IN`、`BETWEEN`、日期範圍左閉右開 | 由 Day 1 §4.1-4.4 拆出 |
 | Day 04 | `10day/day04/` | NULL 與文字比對 | `IS NULL` 三值邏輯、`COALESCE`、字串 `+` 與 NULL 陷阱、`LIKE`（`%`/`_`）、`N'...'`、`DISTINCT` | 由 Day 1 §3.2/4.5/4.6 補強 |
 | Day 05 | `10day/day05/` | 查詢順序、分頁與 T-SQL 差異 | `SELECT` 邏輯順序、`OFFSET/FETCH` 逐段拆解與分頁、SQLite→T-SQL 對照、Week 1 複習 | 由 Day 1 §2/§3.3 補強（含 OFFSET/FETCH 詳解） |
-| Day 06 | `10day/day06/` | 彙總資料 | `COUNT/SUM/AVG/MIN/MAX`、`GROUP BY`、`HAVING`、`WHERE` vs `HAVING` | 待撰寫；由 Day 2 前半拆出 |
-| Day 07 | `10day/day07/`（待撰寫） | JOIN 合併多張表 | PK/FK、`INNER JOIN`、`LEFT JOIN`、找沒有對應資料、其他 JOIN 簡介 | 由 Day 2 後半拆出 |
-| Day 08 | `10day/day08/`（待撰寫） | 子查詢與 CTE 入門 | 子查詢（`WHERE/SELECT/FROM`）、`IN/EXISTS`、CTE 入門、可讀性比較 | 由 Day 3 前半放慢節奏 |
-| Day 09 | `10day/day09/`（待撰寫） | 安全地修改資料與交易觀念 | `INSERT/UPDATE/DELETE`、先 `SELECT` 再改、`BEGIN TRAN`/`ROLLBACK`/`COMMIT`、交易基本觀念 | 由 Day 3 DML + Day 4 交易入門（A 路線） |
-| Day 10 | `10day/day10/`（待撰寫） | 進階入門地圖（選讀） | `ROW_NUMBER` 入門、索引/執行計畫直覺、T-SQL 變數/`TRY...CATCH` 概念、C# 安全查詢入門（參數化） | 由 Day 4/5 精簡為入門地圖 |
+| Day 06 | `10day/day06/` | 彙總資料 | `COUNT/SUM/AVG/MIN/MAX`、`COUNT(*)` vs `COUNT(欄)`、`GROUP BY`、`HAVING`、`WHERE` vs `HAVING`、補完邏輯順序 | 接續第一週單表查詢，Week 2 起點 |
+| Day 07 | `10day/day07/` | JOIN 合併多張表 | 外鍵、`INNER JOIN`、`LEFT JOIN`、找沒有對應資料、`ON` vs `WHERE`、三表串接與歷史成交價 | 補足 Day 01 未講的外鍵，串起 6 張練習表 |
+| Day 08 | `10day/day08/` | 子查詢與 CTE 入門 | 純量子查詢、`IN`/`NOT IN` 的 NULL 地雷、`NOT EXISTS`、`FROM` 衍生資料表、單一 CTE | 以 Day 04 NULL 與 Day 07 JOIN 為基礎 |
+| Day 09 | `10day/day09/` | 安全地修改資料與交易觀念 | `INSERT/UPDATE/DELETE`、先 `SELECT` 再改、`@@ROWCOUNT`、`SCOPE_IDENTITY()`、`BEGIN TRAN`/`ROLLBACK`/`COMMIT` | A 路線：只學保命三步驟，不含 `TRY...CATCH`／隔離級別 |
+| Day 10 | `10day/day10/` | 進階入門地圖（選讀） | `ROW_NUMBER` 入門、索引與 SARGable 直覺、`DECLARE`/`TRY...CATCH` 概念、C# 參數化查詢、Week 2 總複習 | 兌現 Day 02 C# 別名與 Day 04 索引的預告；純片段不建專案 |
 
 ## 資料夾結構
 
@@ -35,9 +35,8 @@ curriculum/
 │   ├── SETUP.md            ← 安裝與連線手冊（公司環境主線、Docker、疑難排解）
 │   ├── docker-compose.yml  ← 練習用資料庫（需 x86_64 或 4KB 頁核心，見 SETUP.md 第 4 章）
 │   └── seed.sql            ← 範例資料庫（模擬公司訂單系統，全課程共用）
-├── 10day/             ← 現行 10 天零基礎版（進行中，Day 06-10 待補）
-│   ├── day01/ ... day05/   ← 每天同樣維持 lesson.md / exercises.sql / answers.sql
-│   └── （待補）day06/ ... day10/
+├── 10day/             ← 現行 10 天零基礎版（Day 01-10 已完成）
+│   └── day01/ ... day10/   ← 每天同樣維持 lesson.md / exercises.sql / answers.sql
 └── archive_5day/      ← 原 5 天密集版（已完成，保留對照；見 archive_5day/README.md）
 	├── day01_select/
 	│   ├── lesson.md      ← 觀念講解
@@ -58,7 +57,7 @@ curriculum/
 5. 寫完可用 `tools/check.sh`（在專案根目錄執行）離線檢查語法是否符合 SQL Server 2014，
 	 不需要連線；規則與限制見根目錄 `README.md` 的「教材檢查（離線）」章節
 
-## 零基礎改版原則（規劃）
+## 零基礎改版原則
 
 - 每個範例固定格式：**這句在做什麼 → SQL → 逐段拆解 → 結果/為什麼 → 常見錯誤**（短例用註解，易混淆點用小段落＋表格）。
 - 第一次出現的名詞就地解釋（資料表、列、欄、主鍵、外鍵、NULL、條件、排序…），不預設 SQL 經驗。

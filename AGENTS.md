@@ -2,16 +2,16 @@
 
 ## Repo status
 
-Self-study SQL curriculum. The completed 5-day dense version is being restructured into a
-10-day (2-week) zero-baseline version (plan confirmed; content rewrite not started yet).
+Self-study SQL curriculum. The 10-day (2-week) zero-baseline version is complete (Day 01-10);
+the earlier 5-day dense version is archived for reference under `curriculum/archive_5day/`.
 See `curriculum/README.md` for the 10-day roadmap and `TODO.md` for progress.
 
 - Existing 5-day content is archived under `curriculum/archive_5day/`
 	(`day01_select/`～`day05_window_csharp/`: Day 1 SELECT, Day 2 aggregates/JOIN, Day 3
 	subqueries/DML, Day 4 transactions/performance, Day 5 window functions plus C# access). Day 5's
 	C# section is **prose and copyable snippets only** — there is no compiled project, no `.csproj`,
-	and no C# build step in this repo. The 10-day zero-baseline rewrite lives under `curriculum/10day/`
-	(Day 01-05 exist; Day 06-10 pending).
+	and no C# build step in this repo. The 10-day zero-baseline version lives under `curriculum/10day/`
+	(Day 01-10 complete; Day 10's C# section is likewise prose and copyable snippets only).
 - Target dialect is **SQL Server 2014**. Syntax that only exists in newer versions must be marked
 	with ⚠️ in the lessons, because the company server is 2014.
 - Practice environment: the company SQL Server 2014 Express instance `localhost\SQLEXPRESS`
@@ -36,13 +36,15 @@ See `curriculum/README.md` for the 10-day roadmap and `TODO.md` for progress.
 	reference check (each is reported as a warning so it is visible).
 - End-to-end validation is still manual: run the `.sql` files with `sqlcmd` against a live
 	server and compare the `-- 預期：` values in `answers.sql`. There is no CI (the git remote is a
-	local Gitea instance). All five days currently pass against `localhost\SQLEXPRESS`
-	(SQL Server 2014 Express, 12.0.2000.8); Day 5 exercises read only 2014 orders
-	(`OrderDate < '2015-01-01'`) so their expected values stay stable despite the dynamically dated
-	seed rows. Exact command (the `-f 65001` is required for UTF-8 input):
+	local Gitea instance). All five archived days and the 10day Day 06-10 answer files pass
+	against `localhost\SQLEXPRESS` (SQL Server 2014 Express, 12.0.2000.8); Day 06-10 2014-only
+	queries use `OrderDate < '2015-01-01'` so their expected values stay stable despite the
+	dynamically dated seed rows. Day 09 DML is wrapped in transactions ending with `ROLLBACK`,
+	verified with `COUNT(*)` and `CHECKSUM_AGG` to leave data unchanged. Exact command
+	(the `-f 65001` is required for UTF-8 input):
 
 	```bat
-	sqlcmd -S localhost\SQLEXPRESS -E -d learning_db -b -f 65001 -i curriculum\archive_5day\day05_window_csharp\answers.sql
+	sqlcmd -S localhost\SQLEXPRESS -E -d learning_db -b -f 65001 -i curriculum\10day\day10\answers.sql
 	```
 
 	This command is for the **old ODBC `sqlcmd.exe`** (shared memory + no encryption by default).

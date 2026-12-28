@@ -41,7 +41,7 @@ tools/test.sh                                 # 檢查工具自己的測試（�
 
 ## 課程內容
 
-現行為 **10 天零基礎版**（`curriculum/10day/`，進行中；Day 01-05 已建立，Day 06-10 待補）。原 5 天密集版已集中封存於 `curriculum/archive_5day/` 供對照（說明見 [`curriculum/archive_5day/README.md`](curriculum/archive_5day/README.md)）。
+現行為 **10 天零基礎版**（`curriculum/10day/`，Day 01-10 已全部完成）。原 5 天密集版已集中封存於 `curriculum/archive_5day/` 供對照（說明見 [`curriculum/archive_5day/README.md`](curriculum/archive_5day/README.md)）。
 
 | 天數 | 主題 |
 |------|------|
@@ -50,7 +50,11 @@ tools/test.sh                                 # 檢查工具自己的測試（�
 | [Day 03](curriculum/10day/day03/lesson.md) | WHERE 條件篩選 ✅ |
 | [Day 04](curriculum/10day/day04/lesson.md) | NULL 與文字比對 ✅ |
 | [Day 05](curriculum/10day/day05/lesson.md) | 查詢順序、分頁與 T-SQL 差異 ✅ |
-| Day 06-10 | 彙總/JOIN/子查詢與 CTE/安全 DML 與交易/進階入門地圖（待撰寫） |
+| [Day 06](curriculum/10day/day06/lesson.md) | 彙總資料（聚合、GROUP BY、HAVING）✅ |
+| [Day 07](curriculum/10day/day07/lesson.md) | JOIN 合併多張表 ✅ |
+| [Day 08](curriculum/10day/day08/lesson.md) | 子查詢與 CTE 入門 ✅ |
+| [Day 09](curriculum/10day/day09/lesson.md) | 安全地修改資料與交易觀念 ✅ |
+| [Day 10](curriculum/10day/day10/lesson.md) | 進階入門地圖（選讀）✅ |
 
 每天的資料夾包含：`lesson.md`（觀念）、`exercises.sql`（練習）、`answers.sql`（答案與解說）。
 完整路線與資料夾結構見 [`curriculum/README.md`](curriculum/README.md)，進度見 [`TODO.md`](TODO.md)。
@@ -59,7 +63,7 @@ tools/test.sh                                 # 檢查工具自己的測試（�
 
 - **sqlcmd**：終端機互動式 SQL shell（類似 sqlite3），Day 1 有完整教學
 - **Neovim**：vim-dadbod、vim-dadbod-ui、nvim-treesitter 作為日常查詢加速器
-- **C#**：Day 5 介紹 Microsoft.Data.SqlClient、Dapper、Entity Framework Core
+- **C#**：Day 10 入門地圖介紹參數化查詢（純片段，不建專案）；5 天封存版 Day 5 有 Microsoft.Data.SqlClient、Dapper、EF Core 完整說明
 - **tools/check.sh**：離線 T-SQL 2014 語法檢查（.NET 8+，不需資料庫）
 
 ## 環境
